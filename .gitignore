@@ -1,0 +1,13 @@
+# Made from Mojang's files: never upload these
+game-files/
+resources/
+
+# Your own worlds and settings
+play/
+
+# Large builds, kept on this PC only
+test-build/
+koala-client-source.zip
+
+node_modules/
+.next/

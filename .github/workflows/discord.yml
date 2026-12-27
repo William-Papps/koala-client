@@ -1,0 +1,34 @@
+name: Post changes to Discord
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send to the change log channel
+        env:
+          WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
+        run: |
+          if [ -z "$WEBHOOK" ]; then
+            echo "DISCORD_WEBHOOK is not set, so nothing was posted."
+            exit 0
+          fi
+          # Commit messages are read from the event file, never pasted into this script.
+          jq '
+            if .release then
+              "**" + (.release.name // .release.tag_name) + "**\n" + (.release.body // "") + "\n" + .release.html_url
+            else
+              "**New changes**\n"
+              + ([.commits[] | "- " + (.message | split("\n")[0])] | join("\n"))
+              + "\n<" + .compare + ">"
+            end
+            | {content: .[0:1900], allowed_mentions: {parse: []}}
+          ' "$GITHUB_EVENT_PATH" |
+          curl --fail --silent --show-error -H "Content-Type: application/json" --data-binary @- "$WEBHOOK"

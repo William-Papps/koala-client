@@ -1,0 +1,9 @@
+id = "rc_hud"
+name = "Rust Client HUD"
+version = "0.1.0"
+description = "Session timer, item counter, own-health alerts, themed scoreboard, ping numbers and inventory search, in five rusty colour presets. Draws only: it sends nothing to a server."
+authors = []
+license = "MIT"
+api = "0.2"
+side = "client"
+capabilities = ["registries"]

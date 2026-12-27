@@ -1,0 +1,17 @@
+[
+  {
+    "group": "Start here",
+    "pages": [
+      "index",
+      "settings",
+      "servers"
+    ]
+  },
+  {
+    "group": "About",
+    "pages": [
+      "credits",
+      "privacy"
+    ]
+  }
+]
