@@ -25,7 +25,7 @@ All figures are at 32 chunks, in a 1920x1080 window, with the test server held a
 
 1. **Three timing checks are not done.** The picture comparison passed: old and new look the same. But the before/after with the server on this PC, the built-in benchmark and the 10-minute session were run while you were playing, and their numbers cannot be used. You chose to leave them open (section 10).
 2. **The biggest single gain depends on one setting, GPU Culling.** Section 4 explains. Your copy had it switched off. It was set to Auto when the new version was installed on 28 December.
-3. **10x is not there.** A calm frame takes about 2.0 to 2.3 ms on this PC, and the graphics card needs about 2.0 to 2.2 ms of that just to draw 32 chunks. That is a ceiling near 450 to 500 FPS whatever the rest of the client does. Ten times the starting point would be about 4,000 FPS.
+3. **10x is not there.** A calm frame takes about 2.0 to 2.3 ms on this PC, and the graphics card needs about 2.0 to 2.2 ms of that just to draw 32 chunks. That is a ceiling near 450 to 500 FPS whatever the rest of the client does. Ten times the starting point would be about 4,000 FPS. *Added after the Lunar comparison (section 13):* Lunar drew a comparable view with about 1.9 ms of graphics-card time against Koala's 2.3 ms in the same test. So this ceiling belongs to the way Koala draws today, not to the graphics card itself. It does not bring 10x any closer. Section 14 shows where that time goes.
 
 ## 2. How it was measured
 
@@ -140,7 +140,7 @@ Getting Auto right took three attempts, and the mistake is worth knowing about. 
 The hypothesis was that the client follows old design decisions and leaves a 10x gain unclaimed. On this PC the measurements do not support that.
 
 - This engine already uses most of the techniques in your brief: drawing chunks in large batches, culling on the graphics card, culling hidden caves, simplified far terrain, and big shared memory blocks for terrain.
-- A calm frame is limited by the graphics card, not by anything the client's design wastes. At 32 chunks it needs about 2 ms per frame to draw the scene.
+- A calm frame is limited by the graphics card, not by anything the client's design wastes. At 32 chunks it needs about 2 ms per frame to draw the scene. *(Corrected in section 14: most of that 2 ms goes on very small triangles in the far view, which the design could reduce.)*
 - What was left to win was the slow frames, and that is where the gains above are.
 
 Larger rewrites I looked at and did not build: a faster chunk mesher (it would speed chunk building, which the server's sending speed limits here, not FPS), swapping resource pack textures without rebuilding the renderer, and separate handling for processors with fast and slow cores. None of these has a measurement behind it, so I am not claiming they would help. 64 and 128 chunk distances were not tested.
@@ -242,3 +242,213 @@ powershell -NoProfile -ExecutionPolicy Bypass -File "C:\Users\willi\Projects\koa
 | Every build tested, for going back | `C:\Users\willi\Projects\koala-dev\bench\builds` (see its `README.md`). The installed one is `p14-release` |
 | Benchmark scripts and raw results | `C:\Users\willi\Projects\koala-dev\bench` (`kbench.py`, `results`) |
 | How to run the benchmarks | `C:\Users\willi\Projects\koala-dev\src\docs\benchmark.md` |
+| Where the graphics-card time goes (section 14): script and raw results | `C:\Users\willi\Projects\koala-dev\bench\gpuwhy.py` and `C:\Users\willi\Projects\koala-dev\bench\results\gpuwhy\a1.json` |
+| Koala against Lunar: script, raw results, all 24 screenshots | `C:\Users\willi\Projects\koala-dev\bench\vs.py` and `C:\Users\willi\Projects\koala-dev\bench\vs` (`koala-1`, `lunar-1`, `frames`, `pictures-koala-1-vs-lunar-1`) |
+
+## 13. Koala against Lunar Client
+
+*Measured 28 December 2026 between 15:17 and 15:48 on the same PC. One comparison on one PC. It says nothing certain about other PCs.*
+
+**The short answer: Koala was much smoother while moving and loading, and Lunar had the higher average FPS when standing still.**
+
+- **Moving, teleporting, block changes, crowds:** Koala's average FPS was 31% to 49% higher (first pass), and its 1% lows were 2 to 6 times Lunar's. Koala had no frame longer than 33 ms in any usable scene. Lunar had them in five of the eight scenes, up to 375 ms.
+- **Standing still, turning, heavy particles:** Lunar's average FPS was 14% to 18% higher.
+- **Elytra flight:** about equal on average FPS (4% to 8% apart, which is inside the run-to-run spread). Koala's 1% low was about twice Lunar's.
+- **Loading after a teleport:** Koala about 3.6 to 3.9 seconds, Lunar about 7.6 to 7.7 seconds.
+- **Processor and memory:** Koala used about 1.9 processor cores and about 1.0 to 1.2 GB of memory. Lunar used about 5.4 cores and about 5.5 GB.
+
+### The figures
+
+Each cell is first pass / second pass. "-" means that figure was lost (explained under the tables).
+
+**Average FPS**
+
+| Scene | Koala | Lunar | Ahead |
+|---|---|---|---|
+| Standing still, 32 chunks in view | 406 / 361 | 493 / 431 | Lunar, about 17% |
+| Turning the camera (four full turns in 8 s) | 405 / 358 | 473 / 417 | Lunar, about 14% |
+| Flying at 64 blocks a second over new terrain | 376 / 350 | 259 / 262 | Koala, 34% to 45% |
+| Elytra-speed flight | 372 / 356 | 359 / 331 | about equal |
+| Six teleports to new places | 405 / 395 | 309 / 318 | Koala, 24% to 31% |
+| Large block changes | 486 / - | 330 / 323 | Koala, 47% |
+| Crowd of 300 mobs | 382 / - | 256 / 264 | Koala, 49% |
+| Heavy particles | 305 / - | 355 / 345 | Lunar, 14% |
+
+**1% low FPS** (the average of the slowest 1% of frames, as FPS: how bad the bad moments are)
+
+| Scene | Koala | Lunar |
+|---|---|---|
+| Standing still | 274 / 248 | 241 / 267 |
+| Turning | 257 / 241 | 159 / 258 |
+| Flying at 64 blocks a second | 149 / 146 | 44 / 46 |
+| Elytra-speed flight | 150 / 147 | 68 / 68 |
+| Teleports | 162 / 163 | 25 / 25 |
+| Large block changes | 187 / - | 73 / 94 |
+| Crowd of 300 mobs | 224 / - | 83 / 88 |
+| Heavy particles | 142 / - | 84 / 86 |
+
+**0.1% low FPS**
+
+| Scene | Koala | Lunar |
+|---|---|---|
+| Standing still | 230 / 232 | 186 / 198 |
+| Turning | 223 / 207 | 45 / 214 |
+| Flying at 64 blocks a second | 135 / 123 | 17 / 21 |
+| Elytra-speed flight | 132 / 127 | 30 / 40 |
+| Teleports | 132 / 126 | 7 / 7 |
+| Large block changes | 98 / - | 10 / 15 |
+| Crowd of 300 mobs | 166 / - | 72 / 76 |
+| Heavy particles | 134 / - | 66 / 70 |
+
+**Slowest single frame, in milliseconds** (33 ms is one frame at 30 FPS)
+
+| Scene | Koala | Lunar | Lunar's frames over 33 ms |
+|---|---|---|---|
+| Standing still | 5.7 / 4.5 | 6.9 / 8.0 | 0 / 0 |
+| Turning | 4.8 / 4.9 | 90.7 / 4.8 | 1 / 0 |
+| Flying at 64 blocks a second | 8.0 / 9.5 | 128.0 / 99.6 | 6 / 4 |
+| Elytra-speed flight | 8.5 / 8.4 | 72.7 / 61.4 | 3 / 1 |
+| Teleports | 8.9 / 9.2 | 259.6 / 247.8 | 27 / 28 |
+| Large block changes | 13.2 / - | 375.1 / 181.9 | 3 / 3 |
+| Crowd of 300 mobs | 8.9 / - | 15.3 / 13.7 | 0 / 0 |
+| Heavy particles | 7.6 / - | 15.6 / 17.4 | 0 / 0 |
+
+Koala had no frame over 33 ms in any usable scene.
+
+**Loading and what the game used**
+
+| What | Koala | Lunar |
+|---|---|---|
+| Time until the view was complete after a teleport (middle of six) | 3.9 s / 3.6 s | 7.7 s / 7.6 s |
+| The same on arriving at the two flight starts | 3.5 to 4.2 s | 7.9 to 8.7 s |
+| Processor cores used by the game (the PC has 12 threads) | 1.87 / 1.86 | 5.46 / 5.34 |
+| Memory in use, typical | 959 / 1,178 MB | 5,500 / 5,481 MB |
+| Memory in use, highest | 1,051 / 1,240 MB | 6,406 / 6,444 MB |
+| Memory set aside by the game, highest | 3,880 / 4,245 MB | 5,992 / 6,091 MB |
+
+### Pictures
+
+Six pairs from the first pass, Koala on the left and Lunar on the right, each with the game's own FPS counter repeated above it at readable size. The counter shows the FPS at the instant of the picture. The tables above come from the recording, not from these counters.
+
+![First view](lunar-comparison/1-view.jpg)
+![After the flight](lunar-comparison/2-after-flight.jpg)
+![After a teleport](lunar-comparison/3-teleport.jpg)
+![Block changes](lunar-comparison/4-blocks.jpg)
+![Crowd of 300 mobs](lunar-comparison/5-crowd.jpg)
+![Heavy particles](lunar-comparison/6-particles.jpg)
+
+The pictures are in `reports\lunar-comparison`. All 24 original screenshots are in the bench folder (section 12).
+
+### How it was done
+
+| | |
+|---|---|
+| Games | Koala: the installed version (the same file, checked by its fingerprint), GPU Culling on Auto, which switched itself on and stayed on. Lunar: "Lunar Client 26.3 (v26.109)" with Fabric, signed in and started by you |
+| Same work for both | Both joined the same local test server and the same world. The server moved, turned and teleported the player 20 times a second, so both games were sent exactly the same journey |
+| Same settings | Koala copied Lunar's video settings: 32 chunks, 1920x1080 window in front, VSync off, no FPS limit, clouds off, smooth lighting off, entity shadows off, particles Minimal, FOV 110, no resource pack. No setting differed |
+| Measuring | PresentMon 2.6.1 (Intel) recorded every frame of both games in one recording. Both games showed frames to Windows in the same way |
+| Order | Lunar first (15:17 to 15:30), then Koala (15:37 to 15:47). Two passes each |
+| Background load | Other programs used about 2 cores during both runs (2.1 for Lunar, 1.8 for Koala). Medal was closed. No builds were running |
+
+### What went wrong, and what cannot be concluded
+
+1. **The last three scenes of Koala's second pass are lost.** Windows switched the screen off at 15:46:36 because nobody had touched the PC for 5 minutes (Windows logged it at 15:46:41, and your return at 15:47:07). While the screen was off Koala showed no frames for 32 seconds, and after that its window was no longer in front. So block changes, crowd and particles have one usable Koala pass instead of two. The other five scenes have two. The test script now asks Windows to keep the screen on during a run.
+2. **I do not know why the screen stayed on during Lunar's run.** It was hands-off for about as long.
+3. **The second pass was 9% to 13% slower than the first for both games when standing still.** I have not found out why. (Section 14 saw the same slowing in Koala alone and suspects the graphics card warming up, without proof.) Differences smaller than that, such as the Elytra average, should be read as "about equal".
+4. **This is one PC.** Where the graphics card was the limit (standing still), Lunar was ahead. Where loading and processor work were the limit (moving, teleporting), Koala was ahead. On a PC with a weaker graphics card or a stronger processor the balance may be different. That is an expectation, not a measurement.
+5. **Movement came from the server, not from a player.** It is repeatable, but it is not real play, and there were no other players, no chat and no resource pack. Input delay was not measured.
+6. **Loading times come from watching the picture** until it stops changing, in half-second steps. For Koala this agreed with the game's own answer within about 0.6 seconds in the try-out. For Lunar there was nothing to check it against.
+7. **Lunar's memory figure depends on how much memory its launcher is set to give the game,** which I did not check. Lunar's profile folder also held one extra mod (`minehelper-0.1.0.jar`). Checked afterwards from its game log: Lunar ran Sodium 0.9.2, Iris 1.11.7, Lithium 0.26.6, MoreCulling 1.9.1 and FerriteCore 9.0.0, so this was a comparison with a Sodium-based game.
+8. **These figures are not comparable with the earlier tables in this report.** The scenes, the places and the way the player is moved are different.
+
+### What the recording says about where Koala lost
+
+This part is a reading of the data, not a tested explanation.
+
+- **Standing still and turning:** both games were limited by the graphics card. Koala needed about 2.3 ms of graphics-card time per frame and Lunar about 1.9 ms. So Koala asks the graphics card for more work to draw the same far view.
+- **Heavy particles:** Koala's typical frame took 3.2 ms against Lunar's 2.4 ms. Koala's slow moments were still shorter (1% low 142 against 84).
+
+Nothing was changed in the game because of these results.
+
+## 14. Why Koala needs more graphics-card time than Lunar
+
+*Measured 28 December 2026 from 16:05 to 16:12 on the same PC, with the installed game (`p14-release`). Nothing in the game was changed. It looks only at the standing-still view of section 13, which is almost all open sea.*
+
+**The short answer: the time goes on the number of triangles in the far view.** At 32 chunks Koala hands the graphics card about 4.7 million triangles every frame. About 70% of the graphics card's time is spent per triangle and only about 20% per pixel. Seven in ten of those triangles are in the far half of the view (16 to 32 chunks away), where there are 2 to 3 triangles for every pixel they colour. The fixed parts of a frame (sky, hand, HUD, culling) cost almost nothing.
+
+What I can and cannot say about Lunar: I measured Koala's side step by step. Lunar has no such timer, so its side is reasoning from two checks, not a measurement.
+
+### Where one frame's graphics-card time goes
+
+Koala has a built-in timer for each step of drawing a frame. First reading of the run:
+
+| Step | Time per frame | Share |
+|---|---|---|
+| Solid terrain (here: the sea floor and sea plants seen through the water) | 1.28 ms | 59% |
+| See-through terrain (here: the water surface) | 0.68 ms | 32% |
+| Deciding what to draw (GPU culling) | 0.09 ms | 4% |
+| Everything else: sky, hand, HUD, animated textures | 0.10 ms | 5% |
+| Whole frame | 2.15 ms | |
+
+What the graphics card was given in that frame: 3.03 million solid triangles and 1.66 million water triangles, for a 1920x1080 picture of 2.07 million pixels.
+
+### The tests
+
+Each line is 6 seconds at the same spot. "Card time" is the typical graphics-card time per frame. The normal view was measured eight times during the run and gave 2.13 to 2.52 ms (see "Limits").
+
+| Test | Card time | What it shows |
+|---|---|---|
+| Normal view, 32 chunks | 2.13 to 2.52 ms | The starting point |
+| Looking straight up (sky only) | 0.14 ms | Everything that is not terrain costs 0.14 ms. Koala ran at 1,397 FPS |
+| Render distance 16 | 1.01 ms | The far half of the view costs 1.3 ms, 57% of the frame |
+| Render distance 8 | 0.49 ms | |
+| Half resolution (a quarter of the pixels) | 2.04 ms, against 2.51 just before | Removing three quarters of the pixels saved about a fifth of the time |
+| Back sides of blocks also sent to the card | 2.46 ms, against 2.21 to 2.33 | 1.09 million extra triangles that the card throws away after its first step still cost about 0.2 ms |
+| Hidden-section culling off | 2.40 ms | It removes 13% of the solid triangles in this open view and is worth 0.1 to 0.2 ms |
+| GPU culling off | 2.13 ms, against 2.21 | No difference for the card. The processor's time per frame went from 1.07 to 1.60 ms, which is what section 4 found |
+| Sky off, fog off, animated textures off, mipmaps off, the older way of sending draws | No difference larger than the noise | None of these is the cause |
+| FOV 70 instead of 110 | 2.13 ms | Fewer triangles, each one larger: about the same |
+
+**Triangles against pixels.** Going from 16 to 32 chunks adds 3.2 million triangles (2.1 million solid, 1.2 million water) and only 1.0 to 1.4 million coloured pixels. Inside 16 chunks it is the other way round: 1.5 million triangles for about 3.7 million pixels.
+
+**A simple sum fits.** Counting 0.15 ms per million corners worked out and 0.11 ms per million pixels coloured gives the solid terrain's time at 32, 16 and 8 chunks to within 0.01 ms. For water it is 0.20 ms per million corners and 0.03 ms per million pixels. At 32 chunks that makes about 1.65 ms of work per triangle (70%), 0.45 ms per pixel (20%) and 0.2 ms for the rest. The half-resolution test, which is a separate check, puts the pixel share at about a quarter.
+
+**The first step alone.** From the back-sides test, the card's first step (working out where each corner goes) costs roughly 0.1 ms per million corners. With 9.7 million corners per frame that is roughly 0.9 ms, about 40% of the frame. This comes from one test and is an estimate.
+
+### What I checked on Lunar's side
+
+- **Lunar drew its terrain with Sodium.** Its game log for that session lists Sodium 0.9.2, Iris 1.11.7, Lithium 0.26.6, MoreCulling 1.9.1 and FerriteCore 9.0.0, on OpenGL. So section 13 compared Koala with Sodium, the best-known performance mod, not with the plain Java game.
+- **Both games were asked to draw the same terrain.** The video settings matched, and Koala limits its view to the same circle of chunks as the Java game (checked in the code).
+- **Sodium's first step hands on less.** I read its terrain shader from the file in Lunar's folder. For each corner it passes 9 numbers to the pixel step. Koala passes 20, and also reads each corner out of a packed store. Koala's extra numbers serve features Sodium does not have in that shader (HDR lighting, glowing textures, far-terrain fade).
+- **Not known:** how many triangles Lunar drew, and how long each of its steps took.
+
+### The causes, in order
+
+1. **Too many tiny triangles in the far view. Measured.** This is where most of Koala's graphics-card time goes. As far as I know Sodium does not join block faces together either, so this is probably not why Lunar is ahead. It is the largest thing Koala could win, though.
+2. **Each triangle probably costs Koala more than it costs Lunar. Likely, not proven.** If both draw about the same triangles, the 0.4 ms difference has to come from the cost of each one, and Koala's first step does more work per corner. Proving it needs a test build with a lighter first step, which is a change to the game.
+3. **Water. Measured.** A flat sheet with one texture takes a third of the frame because it is drawn one block at a time: 0.83 million squares to colour 1.16 million pixels. This is cause 1 in its clearest form.
+4. **Ruled out. Measured.** Sky, fog, animated textures, HUD, hand, mipmaps, GPU culling and the way draws are sent. Together they are under 0.2 ms.
+
+**Heavy particles** (the other scene Lunar won) were not measured today. The recording from section 13 already says this much: particles cost the graphics card about the same extra time in both games (0.46 ms in Koala, 0.51 ms in Lunar). The rest of Koala's gap in that scene, about 0.4 ms per frame, is time in which the graphics card was waiting, so it is on the processor's side.
+
+### What could be done about it
+
+Nothing here is built or tested. The expectations are my estimates.
+
+| Idea | What it is | What I expect | Risk |
+|---|---|---|---|
+| Join flat neighbours | Draw neighbouring block faces that share a texture and light level as one large rectangle. The game can already repeat a texture across a large face; it does so for the simplified terrain beyond the render distance | For water, most of its 0.7 ms in a sea view like this one. For solid terrain I cannot say without building it; it depends on the land | The picture must stay identical. With smooth lighting on, each corner has its own light, which limits what can be joined. Building chunk meshes gets slower |
+| Lighter first step | Pass fewer numbers per corner when the features that need them are off | A few tenths of a millisecond at most | HDR, glowing textures and the fade must keep working |
+| Particles on the processor | Find what takes the extra 0.4 ms | Unknown | Needs its own measurement first |
+
+For scale: if joining removed nearly all of the water's triangles and nothing else changed, this view would go from about 2.3 ms to about 1.7 ms per frame, roughly 430 to 590 FPS. That is arithmetic on the figures above, not a result. Koala's processor work per frame was 1.1 to 2.0 ms in these tests, so the processor would often become the limit before the graphics card got there.
+
+**A correction to section 6.** I wrote there that a calm frame is not limited by anything the client's design wastes. That was too strong. The design sends the far view to the graphics card one block face at a time, and this section shows that is where a calm frame's time goes. The gain available is a part of 2 ms, not 10x.
+
+### Limits
+
+- **One view, and it is open sea.** Water takes a larger share here than it would over land, and the far view is flatter. A land view was not measured.
+- **The same view got slower during the run.** With the same triangles, solid terrain took 1.28 ms at the start and 1.50 ms six minutes later, then stayed near 1.46 ms through four restarts. The likely reason is the graphics card slowing as it warms up, but I did not record its temperature, so that is a guess. It would also explain limit 3 in section 13. The test script now records the card's temperature and speed at every step.
+- **Differences under about 0.2 ms between two tests cannot be trusted** for the same reason. The step timings and the triangle counts are steadier than the whole-frame figures.
+- **Other programs were busy.** The PC had 1.8 to 4.9 processor cores in use during the tests, the game included. No builds, no Lunar and no Medal were running.
+- **One PC, one graphics card (RTX 2060).** How the cost splits between triangles and pixels will be different on other cards, and I have not measured any.

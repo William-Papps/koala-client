@@ -14,6 +14,10 @@ Colours change at once. Your own resource packs sit on top of the theme, so a pa
 
 Turn on the pieces you want, then open the HUD editor to drag and resize them. The boxes behind them follow your theme and keep the opacity you choose.
 
+## The koala in the player list
+
+Hold **Tab** on a server to see a koala before your name and before other Koala Client players. A new player can take a minute to get theirs. Both switches are in the Koala Client settings under **Extras**: one shows the icons, the other lets players see that you use Koala Client.
+
 ## Get more FPS
 
 - Lower the render distance first. It has the largest effect on most PCs.
