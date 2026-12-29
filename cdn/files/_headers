@@ -7,6 +7,9 @@
   Cross-Origin-Resource-Policy: cross-origin
   Cache-Control: public, max-age=3600
 # Released cosmetics: the list is asked for each time, a file never changes under its name.
+# They have no ending, and Cloudflare only compresses what it is told the type of.
+/content/*
+  Content-Type: application/json
 /content/content.index
   ! Cache-Control
   Cache-Control: no-cache
