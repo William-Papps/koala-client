@@ -1,0 +1,18 @@
+// status.koalaclient.net: checks the services every minute and shows the result. See README.md.
+{
+  "$schema": "../website/node_modules/wrangler/config-schema.json",
+  "name": "koala-client-status",
+  "main": "index.js",
+  "compatibility_date": "2026-12-22",
+  // Checks go in by the front door, as a visitor does. Without it, addresses of our own domain take a short cut.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "rules": [{ "type": "Text", "globs": ["**/*.svg"], "fallthrough": true }],
+  "assets": { "directory": "../website/public/fonts" },
+  "triggers": { "crons": ["* * * * *"] },
+  "durable_objects": { "bindings": [{ "name": "HISTORY", "class_name": "History" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["History"] }],
+  "routes": [{ "pattern": "status.koalaclient.net", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false
+}

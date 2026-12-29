@@ -14,7 +14,7 @@ Everything is kept in memory. A restart forgets who is playing; games sign in ag
     powershell -File api\deploy\deploy.ps1 -Status      # what runs, and its last log lines
     powershell -File api\deploy\deploy.ps1 -Rollback    # the release before
 
-`https://api.koalaclient.net/healthz` answers `{"ok":true}` when all of it works. It isn't checked automatically yet.
+`https://api.koalaclient.net/healthz` answers `{"ok":true}` when all of it works. https://status.koalaclient.net checks it every minute, but tells nobody by itself.
 
 The machine updates Debian, Node.js and cloudflared by itself and restarts at 04:30 UTC when an update needs it.
 

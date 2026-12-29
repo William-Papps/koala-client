@@ -1,0 +1,24 @@
+# status.koalaclient.net
+
+Shows whether the website, the player service and the Discord link work. A small Worker at Cloudflare (`koala-client-status`) checks each one every minute, the way a visitor reaches it, and keeps 90 days of results. It doesn't use our own servers, so it stays up when they are down. It does need Cloudflare, as the website does.
+
+- One failed check counts in the percentage. Two in a row are an outage, dated from the first.
+- If the checks themselves stop for 5 minutes, the page says so and calls nothing "working".
+- It keeps nothing about visitors.
+- What is checked is in `services.js`. A new service is one line there.
+- It tells nobody when something breaks: someone has to look.
+
+## Changing it
+
+A push to `main` that changes this folder puts it online (`.github/workflows/status.yml`). On this computer, from `website`:
+
+    node --test ../status/status.test.js
+    npx wrangler dev --test-scheduled --config ../status/wrangler.jsonc
+
+Opening `/__scheduled?cron=*+*+*+*+*` there runs one check.
+
+To go back: Cloudflare dashboard, Workers & Pages, `koala-client-status`, Deployments, Rollback. The history stays.
+
+## Cost
+
+Free. The free plan's daily limits are far above what it uses. If one is reached, checks or the page fail until midnight UTC; nothing is charged. Deleting the Worker deletes the history.

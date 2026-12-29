@@ -52,7 +52,7 @@ It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.
 
 ## Addresses for later
 
-Only `api.` and `discord.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
+Only `api.`, `discord.` and `status.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
 
 | Address | Plan | Cost |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ Only `api.` and `discord.` exist. Make a DNS record only on the day its service 
 | `download.` | The launcher. GitHub Releases first, R2 when that isn't enough. Signed files and published checksums | Free, except a code-signing certificate |
 | `store.` | A page that sends buyers to a payment company's own checkout. Never card details on our own servers. Check Minecraft's usage rules first | A share of each sale |
 | `discord.` | **Running.** A Redirect Rule to the invite link | Free |
-| `status.` | Somewhere that doesn't depend on our servers, such as a hosted status page | Free plans exist |
+| `status.` | **Running.** A Worker that checks the others every minute: see [status/README.md](../status/README.md) | Free |
 
 ### Rules for anything at home
 

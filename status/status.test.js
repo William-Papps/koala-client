@@ -1,0 +1,65 @@
+// Run with: node --test status/status.test.js
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { test } from "node:test";
+import { read, record, setUp } from "./history.js";
+import { page } from "./page.js";
+import { SERVICES, check } from "./services.js";
+
+const MIN = 60_000;
+const T = Date.UTC(2027, 0, 10, 12);
+function store() {
+  const db = new DatabaseSync(":memory:");
+  const sql = (query, ...values) => db.prepare(query).all(...values);
+  setUp(sql);
+  return sql;
+}
+const all = (api = true) => ({ website: true, api, discord: true });
+
+test("one failed check is not an outage, two are", () => {
+  const sql = store();
+  record(sql, all(), T);
+  record(sql, all(false), T + MIN);
+  assert.equal(read(sql).outages.length, 0);
+  record(sql, all(), T + 2 * MIN);
+  record(sql, all(false), T + 3 * MIN);
+  record(sql, all(false), T + 4 * MIN);
+  record(sql, all(false), T + 5 * MIN);
+  assert.deepEqual({ ...read(sql).outages[0] }, { service: "api", start: T + 3 * MIN, end: null });
+  assert.match(page(read(sql), T + 5 * MIN, ""), /Player service is down/);
+  record(sql, all(), T + 10 * MIN);
+  assert.equal(read(sql).outages[0].end, T + 10 * MIN);
+  const html = page(read(sql), T + 10 * MIN, "");
+  assert.match(html, /Everything is working/);
+  assert.match(html, /was down for 7 min/);
+  const day = read(sql).days.find((d) => d.service === "api");
+  assert.deepEqual([day.checks, day.fails], [7, 4]);
+});
+
+test("it never says working without a recent check", () => {
+  const sql = store();
+  assert.doesNotMatch(page(read(sql), T, ""), />Working<|Everything is working/);
+  record(sql, all(), T);
+  assert.match(page(read(sql), T + MIN, ""), /Everything is working/);
+  const old = page(read(sql), T + 10 * MIN, "");
+  assert.match(old, /The checks have stopped/);
+  assert.doesNotMatch(old, />Working</);
+});
+
+test("100% only where nothing failed, and old days go", () => {
+  const sql = store();
+  for (let i = 0; i < 1440 * 3; i++) record(sql, { website: i !== 5 }, T + i * MIN);
+  assert.match(page(read(sql), T + 1440 * 3 * MIN, ""), /99\.97% working/);
+  record(sql, { website: true }, T + 200 * 1440 * MIN);
+  assert.equal(read(sql).days.length, 1);
+});
+
+test("a check knows right answers from wrong ones", async () => {
+  const [website, , discord] = SERVICES;
+  const say = (status, headers) => async () => new Response(null, { status, headers });
+  assert.equal(await check(website, say(200)), true);
+  assert.equal(await check(website, say(503)), false);
+  assert.equal(await check(website, async () => { throw new Error("no answer"); }), false);
+  assert.equal(await check(discord, say(302, { location: "https://discord.gg/abc" })), true);
+  assert.equal(await check(discord, say(302, { location: "https://elsewhere.example/" })), false);
+});
