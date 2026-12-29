@@ -98,8 +98,10 @@ export async function finish(request: Request, now = Date.now()): Promise<Respon
   }
   if (typeof uuid !== "string" || !/^[0-9a-f]{32}$/.test(uuid)) return refuse(502, "Mojang did not answer");
 
-  if (typeof called === "string" && /^\w{1,16}$/.test(called)) state.onSignIn?.(uuid, called);
-  return answer(sessionOf(uuid, now));
+  const known = typeof called === "string" && /^\w{1,16}$/.test(called) ? called : name;
+  state.onSignIn?.(uuid, known);
+  // Who it is, as Mojang says: a game that switches accounts checks that it got the one it asked for.
+  return answer({ ...sessionOf(uuid, now), uuid, name: known });
 }
 
 /** A session for a player whose account was checked. Never call it with anything a request says. */

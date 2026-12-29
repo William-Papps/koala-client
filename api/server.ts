@@ -1,5 +1,5 @@
 // The player service: which of the players near you use Koala Client (website/lib/presence.ts), and
-// who owns and wears which cosmetics (cosmetics.ts, with the released content from content.ts).
+// who owns (ownership.ts) and wears (cosmetics.ts) which cosmetics of the released content (content.ts).
 // It listens on the machine's own address only, where the Cloudflare Tunnel on the same machine
 // reaches it. Run with: node api/server.ts [port]
 //
@@ -17,7 +17,10 @@ import { createServer, type ServerResponse } from "node:http";
 import { join } from "node:path";
 import { finish, onSignIn, playing, presence, read, sessionOf, signedInAs, start, worn } from "../website/lib/presence.ts";
 import { Content } from "./content.ts";
-import { Cosmetics, MAX_ASKED, MAX_WATCHED, Refused } from "./cosmetics.ts";
+import { backUp } from "./backup.ts";
+import { Cosmetics, MAX_ASKED, MAX_WATCHED } from "./cosmetics.ts";
+import { Database } from "./database.ts";
+import { Refused } from "./ownership.ts";
 
 /** More than the service reads, so that it gives its own answer to a body that is too long. */
 const MAX_BODY = 8192;
@@ -91,7 +94,7 @@ async function development(path: string, request: Request, dev: Dev, cosmetics: 
     const name = (await read(request))?.name;
     if (typeof name !== "string" || !/^\w{1,16}$/.test(name)) return say(400, { error: "bad name" });
     const uuid = offlineUuid(name);
-    cosmetics.signedIn(uuid, name);
+    cosmetics.ownership.signedIn(uuid, name);
     return say(200, sessionOf(uuid));
   }
   const file = /^\/content\/(content\.index|objects\/[0-9a-f]{64})$/.exec(path)?.[1];
@@ -168,22 +171,24 @@ async function main() {
   const developing = args.includes("--dev");
   if (developing && (INVOCATION_ID || !KOALA_DEV_KEY || !KOALA_CONTENT)) throw new Error("--dev needs KOALA_DEV_KEY and KOALA_CONTENT, and never runs as a service");
   let cosmetics: Cosmetics | undefined;
+  let db: Database | undefined;
   if (KOALA_CONTENT && KOALA_CONTENT_KEY) {
     if (!KOALA_API_DATA && !developing) throw new Error("KOALA_API_DATA is missing: who owns what would be forgotten");
     const content = new Content(KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL);
-    const kept = new Cosmetics(content, KOALA_API_DATA ?? null);
+    db = new Database(KOALA_API_DATA ?? null);
+    const kept = new Cosmetics(content, db);
     cosmetics = kept;
-    onSignIn((uuid, name) => kept.signedIn(uuid, name));
+    onSignIn((uuid, name) => kept.ownership.signedIn(uuid, name));
     await content.start();
-    const backUp = () => {
+    const copy = () => {
       try {
-        kept.backUp();
+        if (KOALA_API_DATA) backUp(KOALA_API_DATA);
       } catch (error) {
         console.error("backup failed:", error instanceof Error ? error.message : "unknown");
       }
     };
-    backUp();
-    setInterval(backUp, DAY).unref();
+    copy();
+    setInterval(copy, DAY).unref();
   }
   const port = Number(args.find((a) => /^\d+$/.test(a)) ?? 8788);
   const dev = developing && KOALA_DEV_KEY && KOALA_CONTENT ? { key: KOALA_DEV_KEY, content: KOALA_CONTENT } : undefined;
@@ -193,6 +198,7 @@ async function main() {
       server.close(() => process.exit(0));
       cosmetics?.content.stop();
       cosmetics?.close();
+      db?.close();
       server.closeIdleConnections();
     });
   }
