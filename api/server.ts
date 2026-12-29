@@ -1,5 +1,6 @@
 // The player service: which of the players near you use Koala Client (website/lib/presence.ts), and
-// who owns (ownership.ts) and wears (cosmetics.ts) which cosmetics of the released content (content.ts).
+// who owns (ownership.ts) and wears (cosmetics.ts) which cosmetics of the released content (content.ts),
+// and the store and its Leaves (shop.ts, wallet.ts).
 // It listens on the machine's own address only, where the Cloudflare Tunnel on the same machine
 // reaches it. Run with: node api/server.ts [port]
 //
@@ -10,7 +11,9 @@
 // Without them it does what it did before there were cosmetics: nobody wears anything.
 //
 // `--dev` lets anybody who knows KOALA_DEV_KEY be any made-up player, and serves the content folder
-// under /content/. It is for a computer nobody else reaches, and refuses to run as a service.
+// under /content/. It is for a computer nobody else reaches, and refuses to run as a service. It also
+// refuses the real players' data: that is marked as such, and a development service's as its own.
+// KOALA_DEV_PLAYERS: the made-up players a gift can go to by name, with commas.
 import { createHash, timingSafeEqual } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
@@ -20,7 +23,10 @@ import { Content } from "./content.ts";
 import { backUp } from "./backup.ts";
 import { Cosmetics, MAX_ASKED, MAX_WATCHED } from "./cosmetics.ts";
 import { Database } from "./database.ts";
+import { offlineUuid } from "./made.ts";
+import { Names } from "./names.ts";
 import { Refused } from "./ownership.ts";
+import { Shop } from "./shop.ts";
 
 /** More than the service reads, so that it gives its own answer to a body that is too long. */
 const MAX_BODY = 8192;
@@ -33,12 +39,23 @@ type Say = { status: number; text: string | Buffer; headers?: Record<string, str
 type Dev = { key: string; content: string };
 const say = (status: number, body: unknown): Say => ({ status, text: JSON.stringify(body) });
 
-/** An offline-mode server's UUID for `name`, as the game makes it: a made-up player's. */
-export function offlineUuid(name: string): string {
-  const hash = createHash("md5").update(`OfflinePlayer:${name}`).digest();
-  hash[6] = (hash[6] & 0x0f) | 0x30;
-  hash[8] = (hash[8] & 0x3f) | 0x80;
-  return hash.toString("hex");
+/** The store's requests, all but the first an account's own. Which account is the session's to say, never the body's. */
+async function shopping(method: string, path: string, request: Request, shop: Shop, cosmetics: Cosmetics): Promise<Say | null> {
+  const right = { "/v1/store": "GET", "/v1/history": "GET", "/v1/orders": "POST", "/v1/gifts/recipient": "POST", "/v1/rewards/claim": "POST", "/v1/notices/seen": "POST" }[path];
+  if (!right) return null;
+  if (method !== right) return say(405, { error: `use ${right}` });
+  if (path === "/v1/store") return say(200, await shop.store());
+  const uuid = signedInAs(request);
+  if (!uuid) return say(401, { error: "sign in again" });
+  if (path === "/v1/history") return say(200, shop.history(uuid));
+  const body = await read(request);
+  if (!body) return say(400, { error: "bad request" });
+  if (path === "/v1/gifts/recipient") return say(200, await shop.recipient(uuid, body));
+  let done: object = {};
+  if (path === "/v1/orders") done = await shop.order(uuid, body);
+  if (path === "/v1/rewards/claim") done = { reward: await shop.rewards.claim(body.reward, uuid) };
+  if (path === "/v1/notices/seen") shop.seen(uuid, body.ids);
+  return say(200, { ...done, me: cosmetics.me(uuid) });
 }
 
 const uuids = (list: unknown, most: number): string[] | null =>
@@ -106,7 +123,7 @@ async function development(path: string, request: Request, dev: Dev, cosmetics: 
   return { status: 200, text: bytes, headers: { ETag: etag, "Content-Type": "application/octet-stream" } };
 }
 
-export function makeServer(cosmetics?: Cosmetics, dev?: Dev) {
+export function makeServer(cosmetics?: Cosmetics, dev?: Dev, shop?: Shop) {
   const server = createServer(async (req, res) => {
     const gone = new AbortController();
     res.on("close", () => gone.abort());
@@ -129,7 +146,7 @@ export function makeServer(cosmetics?: Cosmetics, dev?: Dev) {
         if (typeof value === "string") headers[name] = value;
       }
       const request = new Request(`http://127.0.0.1${path}`, method === "GET" || method === "HEAD" ? { method, headers } : { method, body: Buffer.concat(parts), headers });
-      const other = cosmetics && ((dev && (await development(path, request, dev, cosmetics))) ?? (await cosmetic(method, path, url.searchParams, request, cosmetics, gone.signal)));
+      const other = cosmetics && ((dev && (await development(path, request, dev, cosmetics))) ?? (shop && (await shopping(method, path, request, shop, cosmetics))) ?? (await cosmetic(method, path, url.searchParams, request, cosmetics, gone.signal)));
       if (other) return other;
       const route = PRESENCE.get(path);
       if (!route) return say(404, { error: "not found" });
@@ -142,7 +159,7 @@ export function makeServer(cosmetics?: Cosmetics, dev?: Dev) {
       answer = await reply();
     } catch (error) {
       if (error instanceof Refused) {
-        answer = say(error.status, { error: error.message });
+        answer = say(error.status, { error: error.message, ...(error.code && { code: error.code }) });
       } else {
         // Only the kind of error: never an address, a name or a session.
         console.error("request failed:", error instanceof Error ? error.name : "unknown");
@@ -166,21 +183,25 @@ function send(res: ServerResponse, answer: Say, complete: boolean) {
 }
 
 async function main() {
-  const { KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL, KOALA_API_DATA, KOALA_DEV_KEY, INVOCATION_ID } = process.env;
+  const { KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL, KOALA_API_DATA, KOALA_DEV_KEY, KOALA_DEV_PLAYERS, INVOCATION_ID } = process.env;
   const args = process.argv.slice(2);
   const developing = args.includes("--dev");
   if (developing && (INVOCATION_ID || !KOALA_DEV_KEY || !KOALA_CONTENT)) throw new Error("--dev needs KOALA_DEV_KEY and KOALA_CONTENT, and never runs as a service");
   let cosmetics: Cosmetics | undefined;
   let db: Database | undefined;
+  let shop: Shop | undefined;
   if (KOALA_CONTENT && KOALA_CONTENT_KEY) {
     if (!KOALA_API_DATA && !developing) throw new Error("KOALA_API_DATA is missing: who owns what would be forgotten");
     const content = new Content(KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL);
-    db = new Database(KOALA_API_DATA ?? null);
+    db = new Database(KOALA_API_DATA ?? null, developing ? "development" : "production");
     const kept = new Cosmetics(content, db);
     cosmetics = kept;
+    const books = new Shop(db, kept, new Names(developing ? KOALA_DEV_PLAYERS?.split(",") : []));
+    shop = books;
     onSignIn((uuid, name) => kept.ownership.signedIn(uuid, name));
     await content.start();
     const copy = () => {
+      for (const wrong of books.wallet.reconcile()) console.error("THE BOOKS DON'T ADD UP:", wrong);
       try {
         if (KOALA_API_DATA) backUp(KOALA_API_DATA);
       } catch (error) {
@@ -192,7 +213,7 @@ async function main() {
   }
   const port = Number(args.find((a) => /^\d+$/.test(a)) ?? 8788);
   const dev = developing && KOALA_DEV_KEY && KOALA_CONTENT ? { key: KOALA_DEV_KEY, content: KOALA_CONTENT } : undefined;
-  const server = makeServer(cosmetics, dev).listen(port, "127.0.0.1", () => console.log(`player service ready on 127.0.0.1:${port}${dev ? " (development)" : ""}`));
+  const server = makeServer(cosmetics, dev, shop).listen(port, "127.0.0.1", () => console.log(`player service ready on 127.0.0.1:${port}${dev ? " (development)" : ""}`));
   for (const signal of ["SIGTERM", "SIGINT"] as const) {
     process.on(signal, () => {
       server.close(() => process.exit(0));

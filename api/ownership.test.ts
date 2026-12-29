@@ -162,7 +162,9 @@ test("no request gives, takes or moves anything", async () => {
     for (const path of ["/v1/grant", "/v1/owned", "/v1/orders", "/v1/gift", "/v1/transfer", "/v1/admin", "/v1/me"]) {
       for (const method of ["POST", "PUT", "DELETE", "PATCH"]) {
         const { status } = await ask(method, path, { uuid: STEVE, from: ALEX, to: STEVE, cosmetic: "hat_a", owned: ["hat_a"] }, session);
-        assert.ok(status === 404 || status === 405, `${method} ${path}: ${status}`);
+        // The store has orders: this one is of nobody who signed in, or isn't one.
+        const expected = path === "/v1/orders" && method === "POST" ? [400, 401] : [404, 405];
+        assert.ok(expected.includes(status), `${method} ${path}: ${status}`);
       }
     }
   }

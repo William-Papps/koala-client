@@ -23,7 +23,9 @@ export function check(file: string) {
     const one = (sql: string) => Object.values(db.prepare(sql).get() ?? {})[0];
     if (one("PRAGMA integrity_check") !== "ok") throw new Error("the copy is damaged");
     if (db.prepare("PRAGMA foreign_key_check").all().length) throw new Error("the copy contradicts itself");
-    if (one("PRAGMA user_version") !== FORM) throw new Error("the copy has another form than this program's");
+    // An older one is brought along when the service opens it.
+    const form = Number(one("PRAGMA user_version"));
+    if (form < 1 || form > FORM) throw new Error("the copy has another form than this program's");
     const count = (table: string) => Number(one(`SELECT count(*) FROM ${table}`));
     return { players: count("players"), owned: count("owned"), orders: count("orders") };
   } finally {

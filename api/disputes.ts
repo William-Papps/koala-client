@@ -31,7 +31,8 @@ const LEADS: Record<Event, { from: string[]; to: string | null }> = {
   reinstate: { from: ["refunded", "reversed"], to: "paid" },
 };
 
-type How = { who?: string; note?: string; takePresent?: boolean };
+/** `wallet`: shop.ts says it, which gives the Leaves back in the same step. */
+type How = { who?: string; note?: string; takePresent?: boolean; wallet?: boolean };
 
 export class Disputes {
   readonly #db: Database;
@@ -43,9 +44,10 @@ export class Disputes {
   }
 
   /** Writes `event` down and does what follows from it. False: nothing new. */
-  settle(source: string, ref: string, event: Event, { who = source, note = "", takePresent = false }: How = {}): boolean {
+  settle(source: string, ref: string, event: Event, { who = source, note = "", takePresent = false, wallet = false }: How = {}): boolean {
     if (!EVENTS.includes(event)) throw new Refused(400, `it is one of: ${EVENTS.join(", ")}`);
     if (PERSONS.includes(event) && (!note.trim() || who === source)) throw new Refused(400, "a person decides that, and says why");
+    if (source === "leaves" && !(wallet && event === "refund")) throw new Refused(409, "an order paid with Leaves is only refunded, by its transaction: koala-admin reverse");
     if (takePresent && event !== "fraud") throw new Refused(400, "a present is only taken after fraud");
     return this.#db.whole(() => {
       const order = this.#order(source, ref);

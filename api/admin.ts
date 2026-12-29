@@ -24,7 +24,7 @@ import { Content } from "./content.ts";
 import { Cosmetics } from "./cosmetics.ts";
 import { Database } from "./database.ts";
 import { Disputes, type Event } from "./disputes.ts";
-import { offlineUuid } from "./server.ts";
+import { offlineUuid } from "./made.ts";
 
 const HELP = "show <account> | grant <account> <cosmetic> | revoke <account> <cosmetic> | undo <shop> <order> | orders <account> | case <shop> <order> | settle <shop> <order> <what> <why> | backup | check [file] | send | restore <file>";
 const says = (n: { players: number; owned: number; orders: number }) => `${n.players} players, ${n.owned} owned cosmetics, ${n.orders} orders`;

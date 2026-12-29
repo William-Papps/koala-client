@@ -20,6 +20,8 @@ type Watch = { players: string[]; since: number; done: (answer: object) => void 
 export class Cosmetics {
   readonly content: Content;
   readonly ownership: Ownership;
+  /** What else an account's own answer says: shop.ts's part. */
+  more: (uuid: string) => object = () => ({});
   readonly #db: Database;
   #watches = new Set<Watch>();
   #timer: NodeJS.Timeout | undefined;
@@ -71,6 +73,7 @@ export class Cosmetics {
       equipped: Object.fromEntries(equipped.map((e) => [e.slot, e.cosmetic])),
       items,
       purchases: this.ownership.purchases(uuid),
+      ...this.more(uuid),
     };
   }
 
