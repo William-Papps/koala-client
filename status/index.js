@@ -4,6 +4,7 @@ import mark from "../website/public/mark.svg";
 import { send } from "./alerts.js";
 import { news, read, record, setUp, told } from "./history.js";
 import { page } from "./page.js";
+import { HOSTS, accept, keep, trouble } from "./reports.js";
 import { SERVICES, check } from "./services.js";
 
 export class History extends DurableObject {
@@ -18,8 +19,11 @@ export class History extends DurableObject {
   read() {
     return read(this.sql);
   }
-  news() {
-    return news(this.sql);
+  news(now) {
+    return [...news(this.sql), ...trouble(this.sql, HOSTS, now)];
+  }
+  report(said, now) {
+    return keep(this.sql, said, now);
   }
   told(items) {
     told(this.sql, items);
@@ -43,12 +47,17 @@ export default {
     const kept = history(env);
     await kept.record(Object.fromEntries(found), event.scheduledTime);
     if (!env.DISCORD_WEBHOOK) return;
-    const items = await kept.news();
+    const items = await kept.news(event.scheduledTime);
     if (items.length && (await send(env.DISCORD_WEBHOOK.trim(), items))) await kept.told(items);
   },
 
   async fetch(request, env, ctx) {
     const { pathname, origin } = new URL(request.url);
+    if (pathname === "/report" && request.method === "POST") {
+      const said = await accept(request, HOSTS, Date.now());
+      if (!said) return answer("No.", 403, "text/plain");
+      return (await history(env).report(said, Date.now())) ? answer("Heard.", 200, "text/plain") : answer("Older than the last one.", 409, "text/plain");
+    }
     if (request.method !== "GET" && request.method !== "HEAD") return answer("Only GET works here.", 405, "text/plain");
     if (pathname === "/mark.svg") return answer(mark, 200, "image/svg+xml", 86400);
     if (pathname !== "/") return answer("Nothing here. The status page is at /", 404, "text/plain");

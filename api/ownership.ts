@@ -5,7 +5,7 @@
 // Kept: for a player who owns something, their UUID, name, what they own, and the orders it came
 // with. No payment data, internet addresses or e-mails, ever.
 //
-// Only `grant`, `fulfil` and their opposites change it, and no request of a player reaches them. The
+// Only `grant`, `fulfil`, `revoke` and disputes.ts change it, and no request of a player reaches them. The
 // administrator's command calls them today; a payment provider's checked message or a wallet can
 // later. There is no way to move a cosmetic from one account to another.
 import type { Content } from "./content.ts";
@@ -104,22 +104,21 @@ export class Ownership {
     });
   }
 
-  /**
-   * The payer has their money back. Takes back what that order gave and nothing else. A present
-   * stays with who got it: what is owed is between the shop and the giver.
-   */
-  undo(source: string, ref: string): boolean {
-    return this.#db.whole(() => {
-      const [order] = this.#db.all("SELECT uuid, giver FROM orders WHERE source = ? AND ref = ? AND state <> 'refunded'", source, ref);
-      if (!order) return false;
-      const uuid = String(order.uuid);
-      this.#db.run("UPDATE orders SET state = 'refunded' WHERE source = ? AND ref = ?", source, ref);
-      if (order.giver === null) {
-        for (const { cosmetic } of this.#db.all("SELECT cosmetic FROM reasons WHERE source = ? AND ref = ?", source, ref)) this.#take(uuid, String(cosmetic), source, ref);
-      }
-      this.#log(source, "undo", uuid, ref);
-      return true;
+  /** Takes back what one order gave and nothing else: what another order or a grant gave too stays. For disputes.ts. */
+  takeOrder(source: string, ref: string): string[] {
+    return this.#db.all("SELECT uuid, cosmetic FROM reasons WHERE source = ? AND ref = ?", source, ref).map(({ uuid, cosmetic }) => {
+      this.#take(String(uuid), String(cosmetic), source, ref);
+      return String(cosmetic);
     });
+  }
+
+  /** The opposite, after a mistake. */
+  giveOrder(uuid: string, cosmetics: string[], source: string, ref: string) {
+    for (const cosmetic of cosmetics) this.#give(uuid, cosmetic, source, ref);
+  }
+
+  note(who: string, what: string, uuid: string, about: string) {
+    this.#log(who, what, uuid, about);
   }
 
   /** Mojang said that this account is called this now. Only for show, and only kept of players who own something. */

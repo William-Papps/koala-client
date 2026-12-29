@@ -8,6 +8,7 @@ import { finish, onSignIn, start } from "../website/lib/presence.ts";
 import { admin } from "./admin.ts";
 import { backUp, check, copies, restore } from "./backup.ts";
 import { Database, FILE } from "./database.ts";
+import { Disputes } from "./disputes.ts";
 import { ALEX, KEY, STEVE, folder, service } from "./fixtures.ts";
 
 const order = { source: "shop", ref: "T1", uuid: ALEX, product: "bundle", amount: 499, currency: "AUD" };
@@ -90,7 +91,7 @@ test("nothing is owned twice, however often it is given", async () => {
   assert.deepEqual(ownership.missing(ALEX, "bundle"), []);
   assert.equal(ownership.fulfil({ ...order, ref: "T2" }), "duplicate");
   assert.deepEqual(ownership.purchases(ALEX).map((p) => p.state), ["duplicate", "paid"]);
-  assert.equal(ownership.undo("shop", "T2"), true);
+  assert.equal(new Disputes(db, ownership).settle("shop", "T2", "refund"), true);
   assert.deepEqual(ownership.owned(ALEX), ["hat_a", "wings_a"]);
   // Steve can own the same.
   assert.equal(ownership.grant(STEVE, "hat_a"), true);
@@ -103,28 +104,28 @@ test("nothing is owned twice, however often it is given", async () => {
 });
 
 test("a refund takes only its own order back", async () => {
-  const { ownership, cosmetics } = await service("refund");
+  const { ownership, cosmetics, db } = await service("refund");
   ownership.fulfil(order);
   ownership.grant(ALEX, "hat_a");
   cosmetics.equip(ALEX, "wings", "wings_a");
   cosmetics.equip(ALEX, "hat", "hat_a");
   assert.equal(ownership.revoke(ALEX, "wings_a"), false);
-  assert.deepEqual([ownership.undo("shop", "T1"), ownership.undo("shop", "T1")], [true, false]);
+  assert.deepEqual([new Disputes(db, ownership).settle("shop", "T1", "refund"), new Disputes(db, ownership).settle("shop", "T1", "refund")], [true, false]);
   // The hat was granted too.
   assert.deepEqual([cosmetics.me(ALEX).owned, cosmetics.me(ALEX).equipped], [["hat_a"], { hat: "hat_a" }]);
   assert.equal(ownership.fulfil(order), "repeated");
   assert.deepEqual(ownership.owned(ALEX), ["hat_a"]);
-  assert.deepEqual(ownership.history(ALEX).map((l) => l.what), ["order", "grant", "undo"]);
+  assert.deepEqual(ownership.history(ALEX).map((l) => l.what), ["order", "grant", "refund"]);
 });
 
 test("a present is the recipient's for good", async () => {
-  const { ownership } = await service("present");
+  const { ownership, db } = await service("present");
   const present = { ...order, giver: STEVE };
   assert.equal(ownership.fulfil(present), "given");
   assert.deepEqual([ownership.owned(ALEX), ownership.owned(STEVE)], [["hat_a", "wings_a"], []]);
   // The giver sees what they paid, the recipient doesn't.
   assert.deepEqual([ownership.purchases(ALEX).length, ownership.purchases(STEVE).length], [0, 1]);
-  assert.equal(ownership.undo("shop", "T1"), true);
+  assert.equal(new Disputes(db, ownership).settle("shop", "T1", "refund"), true);
   assert.deepEqual(ownership.owned(ALEX), ["hat_a", "wings_a"]);
   assert.equal(ownership.purchases(STEVE)[0].state, "refunded");
   assert.equal(ownership.fulfil({ ...present, ref: "T2" }), "duplicate");
@@ -243,7 +244,9 @@ test("a copy is checked, comes back whole, and a bad one changes nothing", async
   assert.equal(check(join(data, FILE)).owned, 2);
 
   for (let day = 1; day < 20; day++) backUp(data, new Date(Date.UTC(2030, 0, day)));
-  assert.equal(copies(data).length, 14);
+  assert.equal(copies(data).length, 7);
+  assert.throws(() => backUp(data, new Date(), () => 1000), /too little space/);
+  assert.equal(copies(data).length, 7);
   assert.match(copies(data).at(-1) ?? "", /2030-01-19/);
 });
 

@@ -1,0 +1,2 @@
+vault/**/*.sh text eol=lf
+vault/*.sh text eol=lf

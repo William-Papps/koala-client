@@ -13,7 +13,10 @@ PUBKEY="${1:?give the SSH public key, in quotes}"
 VMID="${2:-$(pvesh get /cluster/nextid)}"
 STORAGE="${3:-$(pvesm status --content images --enabled 1 | awk 'NR > 1 && $3 == "active" {print $6, $1}' | sort -rn | awk 'NR == 1 {print $2}')}"
 
-NAME=koala-api
+# Another VM of ours is made the same way: NAME=koala-vault DISK=40G ABOUT="..." sh proxmox-create-vm.sh ...
+NAME="${NAME:-koala-api}"
+DISK="${DISK:-10G}"
+ABOUT="${ABOUT:-Koala Client player service (api.koalaclient.net) behind Cloudflare Tunnel. Managed from api/deploy in the project.}"
 BRIDGE="${BRIDGE:-vmbr0}"
 IMAGE_NAME=debian-13-generic-amd64.qcow2
 IMAGE_DIR=/var/lib/vz/template/cache
@@ -43,10 +46,10 @@ echo "$PUBKEY" >"$KEYFILE"
 qm create "$VMID" --name "$NAME" --ostype l26 --cpu host --cores 1 --memory 1024 --balloon 0 \
   --net0 "virtio,bridge=$BRIDGE" --scsihw virtio-scsi-single --serial0 socket --vga serial0 \
   --agent enabled=1 --onboot 1 \
-  --description "Koala Client player service (api.koalaclient.net) behind Cloudflare Tunnel. Managed from api/deploy in the project."
+  --description "$ABOUT"
 qm set "$VMID" --scsi0 "$STORAGE:0,import-from=$IMAGE,discard=on,ssd=1,iothread=1" >/dev/null
 qm set "$VMID" --ide2 "$STORAGE:cloudinit" --boot order=scsi0 >/dev/null
-qm resize "$VMID" scsi0 10G >/dev/null
+qm resize "$VMID" scsi0 "$DISK" >/dev/null
 qm set "$VMID" --ciuser koala --sshkeys "$KEYFILE" --ipconfig0 ip=dhcp >/dev/null
 qm start "$VMID"
 

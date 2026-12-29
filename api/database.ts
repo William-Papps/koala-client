@@ -37,8 +37,17 @@ const SCHEMA = `
   CREATE TABLE orders (
     source TEXT NOT NULL, ref TEXT NOT NULL, uuid TEXT NOT NULL REFERENCES players, giver TEXT, product TEXT NOT NULL,
     amount INTEGER NOT NULL CHECK (amount >= 0), currency TEXT NOT NULL,
-    state TEXT NOT NULL CHECK (state IN ('paid', 'duplicate', 'refunded')), at INTEGER NOT NULL, PRIMARY KEY (source, ref)) STRICT;
+    state TEXT NOT NULL CHECK (state IN ('paid', 'duplicate', 'refunded', 'disputed', 'reversed')), at INTEGER NOT NULL, PRIMARY KEY (source, ref)) STRICT;
   CREATE INDEX orders_payer ON orders (coalesce(giver, uuid), at);
+
+  -- What happened to an order after it was paid (disputes.ts). Lines are only ever added.
+  -- cosmetics: what it took away or gave back, as a JSON list.
+  CREATE TABLE events (
+    id INTEGER PRIMARY KEY, source TEXT NOT NULL, ref TEXT NOT NULL, what TEXT NOT NULL, at INTEGER NOT NULL,
+    who TEXT NOT NULL, note TEXT NOT NULL, cosmetics TEXT NOT NULL, FOREIGN KEY (source, ref) REFERENCES orders) STRICT;
+  CREATE INDEX events_order ON events (source, ref, id);
+  CREATE TRIGGER events_stay BEFORE UPDATE ON events BEGIN SELECT RAISE(ABORT, 'history never changes'); END;
+  CREATE TRIGGER events_last BEFORE DELETE ON events BEGIN SELECT RAISE(ABORT, 'history never changes'); END;
 
   CREATE TABLE log (at INTEGER NOT NULL, who TEXT NOT NULL, what TEXT NOT NULL, uuid TEXT NOT NULL, about TEXT NOT NULL) STRICT;
   CREATE INDEX log_uuid ON log (uuid, at);

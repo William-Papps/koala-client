@@ -17,6 +17,7 @@ export function length(ms) {
 export function message(news) {
   const lines = news.map((n) => {
     if (n.id === "hello") return "✅ **Alerts are on.** This channel hears when a Koala Client service goes down or comes back.";
+    if (n.text) return n.text;
     if (n.down) return `🔴 **${nameOf(n.id)} is down** since ${clock(n.start)}.`;
     return `🟢 **${nameOf(n.id)} works again.** It was down for ${length(n.end - n.start)}.`;
   });

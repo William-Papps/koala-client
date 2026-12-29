@@ -13,6 +13,7 @@ A restart forgets who is playing; games sign in again by themselves. Names, ids 
 | File | What it does | Keeps |
 | --- | --- | --- |
 | `website/lib/presence.ts` | sign-in through Mojang, and who plays Koala now | memory only |
+| `disputes.ts` | what happens to an order later: refunds, chargebacks, fraud, and putting mistakes right | `koala.db` |
 | `ownership.ts` | which account owns which cosmetic; grants, orders, presents, refunds | `koala.db` |
 | `cosmetics.ts` | what each player wears, and telling games of a change | `koala.db` |
 | `content.ts` | the released catalogue and files, from a signed list | nothing |
@@ -31,8 +32,9 @@ Without `KOALA_CONTENT` and `KOALA_CONTENT_KEY` (in `/etc/koala-api.env` on the 
 
 - **The same order twice gives once.** An order for what is owned already is kept as `duplicate`: the shop owes that money back. A shop asks `missing` before it sells.
 - **A refund takes back what that order gave,** unless it was also granted or bought otherwise. **A present stays with who got it,** also when its giver has their money back. Whoever sells presents has to settle that with the giver.
+- **A refund is not fraud.** `disputes.ts` keeps them apart: a refund in good faith has no consequences, an open chargeback only stops the payer from buying more, and only an administrator can call something fraud, with a reason. Nothing is ever held against who got a present. Every step stays in a history that can't be changed. `admin.ts case SHOP ORDER` shows it whole, with the payer's other orders and presents.
 
-For later: a payment provider's checked message calls `fulfil` and `undo`. A wallet puts its own table beside these and takes its Credits and calls `fulfil` inside one `Database.whole`, so both happen or neither. Nothing here handles money, and no shop is connected.
+For later: a payment provider's checked message calls `fulfil`, and `settle` for what comes after. A wallet puts its own table beside these and takes its Credits and calls `fulfil` inside one `Database.whole`, so both happen or neither. Nothing here handles money, and no shop is connected.
 
 ## Switching accounts in the game
 
@@ -40,7 +42,7 @@ Each account signs in for itself and gets a session of its own, bound to its UUI
 
 ## Copies
 
-The service makes a checked copy each day and keeps 14, on its own machine (`/var/lib/koala-api/backup`). That doesn't help when the machine or the server is lost, so fetch one onto another computer:
+The service makes a checked copy each day and keeps 7, on its own machine (`/var/lib/koala-api/backup`). That doesn't help when the machine or the server is lost, so fetch one onto another computer:
 
     powershell -File api\deploy\deploy.ps1 -Backup             # to "Koala backups" in your user folder, the last 60
     powershell -File api\deploy\deploy.ps1 -Restore <file>     # puts one back
