@@ -1,0 +1,53 @@
+name: Website
+
+# A push to main puts the website online. A pull request only checks that it builds.
+# Every push counts, not only those in website/, because the change log page lists them all.
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published, edited, deleted]
+  pull_request:
+    paths: [website/**, .github/workflows/website.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+
+defaults:
+  run:
+    working-directory: website
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event_name != 'pull_request' && 'main' || '' }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test --if-present
+      - run: npm run build:static
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - name: Put it online
+        if: github.event_name != 'pull_request'
+        run: npx wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Visit every page
+        if: github.event_name != 'pull_request'
+        run: sleep 20 && npm run check:site -- https://koalaclient.net

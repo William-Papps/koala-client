@@ -7,11 +7,15 @@ const REPO = "William-Papps/koala-client";
 type Commit = { sha: string; html_url: string; commit: { message: string; author: { date: string } } };
 type Release = { id: number; html_url: string; name: string | null; tag_name: string; body: string | null; published_at: string };
 
-// Read from GitHub and kept for five minutes, so a push shows up without rebuilding the site.
+// Read from GitHub and kept for five minutes. The public site has no server: it is built again on each push,
+// and that build stops if GitHub doesn't answer, so the page before it stays online.
 async function github<T>(path: string): Promise<T[] | null> {
   try {
     const res = await fetch(`https://api.github.com/repos/${REPO}/${path}`, {
-      headers: { Accept: "application/vnd.github+json" },
+      headers: {
+        Accept: "application/vnd.github+json",
+        ...(process.env.GITHUB_TOKEN && { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }),
+      },
       next: { revalidate: 300 },
     });
     return res.ok ? ((await res.json()) as T[]) : null;
@@ -24,6 +28,7 @@ const day = (iso: string) => new Date(iso).toLocaleDateString("en-GB", { day: "n
 
 export default async function ChangelogPage() {
   const [commits, releases] = await Promise.all([github<Commit>("commits?per_page=100"), github<Release>("releases?per_page=10")]);
+  if (process.env.STATIC_SITE === "1" && !(commits && releases)) throw new Error("GitHub did not answer, so the change log can't be built");
 
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 pt-32 pb-24">

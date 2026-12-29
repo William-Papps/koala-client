@@ -1,0 +1,15 @@
+// The public website on Cloudflare Workers: only files, no code that runs. See HOSTING.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "koala-client-website",
+  "compatibility_date": "2026-12-22",
+  "assets": {
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "koalaclient.net", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false
+}

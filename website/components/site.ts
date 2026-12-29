@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 
-// The site's address, for link previews. Set SITE_URL when it goes online.
-export const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+// The site's address, for link previews. SITE_URL replaces it, for a copy somewhere else.
+const ADDRESS = process.env.NODE_ENV === "production" ? "https://koalaclient.net" : "http://localhost:3000";
+export const SITE_URL = (process.env.SITE_URL || ADDRESS).replace(/\/+$/, "");
 export const SITE_NAME = "Koala Client";
 export const MC_VERSION = "26.3";
 export const SITE_TITLE = "Koala Client: a cosy Minecraft: Java Edition client in Rust";
