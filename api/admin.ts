@@ -1,47 +1,83 @@
-// Gives and takes cosmetics by hand. Run where the service's data is, also while it runs: games hear
-// of it within a second.
+// Gives and takes cosmetics by hand, and looks after the data. Run where the service's data is, also
+// while it runs: games hear of a change within a second.
 //
-//   node api/admin.ts show <player>
-//   node api/admin.ts grant <player> <cosmetic>
-//   node api/admin.ts revoke <player> <cosmetic>       what was granted; an order's is `undo`'s
-//   node api/admin.ts undo <source> <order>            after a refund
-//   node api/admin.ts backup
+//   node api/admin.ts show <account>
+//   node api/admin.ts grant <account> <cosmetic>
+//   node api/admin.ts revoke <account> <cosmetic>      what was granted; an order's is `undo`'s
+//   node api/admin.ts undo <shop> <order>              after a refund; a present stays
+//   node api/admin.ts backup                           makes a checked copy now
+//   node api/admin.ts check [file]                     reads a copy (the newest) from end to end
+//   node api/admin.ts send > file                      makes a copy and writes it out
+//   node api/admin.ts restore <file>, or - to read it  the service must be stopped
 //
-// <player>: a UUID; with --dev also a made-up player's name. It reads the same variables as server.ts.
+// <account>: a UUID, as names change hands; with --dev also a made-up player's name. It reads the same
+// variables as server.ts; only `grant` needs the content, and `check <file>` needs none.
+import { createWriteStream, readFileSync, rmSync } from "node:fs";
+import { join } from "node:path";
+import { pipeline } from "node:stream/promises";
+import { backUp, check, copies, restore } from "./backup.ts";
 import { Content } from "./content.ts";
 import { Cosmetics } from "./cosmetics.ts";
+import { Database } from "./database.ts";
 import { offlineUuid } from "./server.ts";
 
-const HELP = "show <player> | grant <player> <cosmetic> | revoke <player> <cosmetic> | undo <source> <order> | backup";
+const HELP = "show <account> | grant <account> <cosmetic> | revoke <account> <cosmetic> | undo <shop> <order> | backup | check [file] | send | restore <file>";
+const says = (n: { players: number; owned: number; orders: number }) => `${n.players} players, ${n.owned} owned cosmetics, ${n.orders} orders`;
 
-export async function admin(args: string[], env = process.env): Promise<string> {
+export async function admin(args: string[], env = process.env): Promise<string | Buffer> {
   const dev = args.includes("--dev");
   const [what, who = "", about = ""] = args.filter((a) => a !== "--dev");
-  const { KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL, KOALA_API_DATA } = env;
-  if (!KOALA_CONTENT || !KOALA_CONTENT_KEY || !KOALA_API_DATA) throw new Error("KOALA_CONTENT, KOALA_CONTENT_KEY and KOALA_API_DATA are needed.");
+  const { KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL, KOALA_API_DATA: data } = env;
+  if (what === "check" && who) return `In order: ${says(check(who))}`;
+  if (!data) throw new Error("KOALA_API_DATA is needed.");
+  if (what === "check") {
+    const newest = copies(data).at(-1);
+    if (!newest) throw new Error("There is no copy yet.");
+    return `${newest} is in order: ${says(check(newest))}`;
+  }
+  if (what === "backup") return `Kept in ${backUp(data)}`;
+  if (what === "send") return readFileSync(backUp(data));
+  if (what === "restore") {
+    if (!who) throw new Error(HELP);
+    const incoming = join(data, "incoming.db");
+    try {
+      if (who === "-") await pipeline(process.stdin, createWriteStream(incoming, { mode: 0o600 }));
+      const done = restore(who === "-" ? incoming : who, data);
+      return `Restored: ${says(done)}. ${done.before ? `What was there: ${done.before}` : "There was nothing before."}`;
+    } finally {
+      if (who === "-") rmSync(incoming, { force: true });
+    }
+  }
+  if (!["show", "grant", "revoke", "undo"].includes(what)) throw new Error(HELP);
+
+  if (!KOALA_CONTENT || !KOALA_CONTENT_KEY) throw new Error("KOALA_CONTENT and KOALA_CONTENT_KEY are needed.");
   const content = new Content(KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL);
-  const cosmetics = new Cosmetics(content, KOALA_API_DATA);
+  const db = new Database(data);
   try {
-    if (what === "backup") return `Kept in ${cosmetics.backUp()}`;
-    if (what === "undo") return cosmetics.undo(who, about) ? "Taken back." : "There is no such paid order.";
+    // With it, what is taken back also comes off.
+    const cosmetics = new Cosmetics(content, db);
+    const { ownership } = cosmetics;
+    if (what === "undo") return ownership.undo(who, about) ? "Taken back, or left with who got it as a present." : "There is no such paid order.";
     const plain = who.replaceAll("-", "").toLowerCase();
     const name = dev && /^\w{1,16}$/.test(who) ? who : undefined;
     const uuid = /^[0-9a-f]{32}$/.test(plain) ? plain : name ? offlineUuid(name) : null;
     if (!uuid) throw new Error(`${who} is no UUID.`);
-    if (what === "show") return JSON.stringify({ ...cosmetics.me(uuid), history: cosmetics.history(uuid) }, null, 2);
-    if (what === "revoke") return cosmetics.revoke(uuid, about) ? "Taken back." : "Nothing to take back.";
-    if (what !== "grant") throw new Error(HELP);
+    if (what === "show") return JSON.stringify({ ...cosmetics.me(uuid), history: ownership.history(uuid) }, null, 2);
+    if (what === "revoke") return ownership.revoke(uuid, about) ? "Taken back." : "Nothing to take back.";
     await content.look();
     if (!content.revision) throw new Error(`The released content can't be read: ${content.problem}`);
-    return cosmetics.grant(uuid, about, "admin", name) ? "Given." : "They had it already.";
+    return ownership.grant(uuid, about, "admin", name) ? "Given." : "They had it already.";
   } finally {
-    cosmetics.close();
+    db.close();
   }
 }
 
 if (import.meta.main) {
-  admin(process.argv.slice(2)).then(console.log, (error) => {
-    console.error(error instanceof Error ? error.message : error);
-    process.exitCode = 1;
-  });
+  admin(process.argv.slice(2)).then(
+    (said) => (typeof said === "string" ? console.log(said) : process.stdout.write(said)),
+    (error) => {
+      console.error(error instanceof Error ? error.message : error);
+      process.exitCode = 1;
+    },
+  );
 }
