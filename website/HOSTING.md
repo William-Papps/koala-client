@@ -52,7 +52,7 @@ It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.
 
 ## Addresses for later
 
-Only `api.`, `cdn.`, `discord.`, `download.` and `status.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
+Only `api.`, `cdn.`, `discord.`, `download.`, `status.` and `store.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
 
 | Address | Plan | Cost |
 | --- | --- | --- |
@@ -60,7 +60,7 @@ Only `api.`, `cdn.`, `discord.`, `download.` and `status.` exist. Make a DNS rec
 | `auth.` | Not needed yet: players sign in with Microsoft, and `api.` checks them with Mojang. Only for Koala accounts, if they ever come | Free |
 | `cdn.` | **Running.** Small public files, from the folder `cdn/files`: see [cdn/README.md](../cdn/README.md). For files over 25 MB, or a launcher's updates: Cloudflare R2, which needs a subscription that bills what goes over its free amount | Free |
 | `download.` | **Forwards to the site's Download page** for now: the Redirect Rule "Download page" (temporary, every path) and a placeholder DNS record. There is no release yet. For the launcher: GitHub Releases first, R2 when that isn't enough; signed files and published checksums. A launcher that updates itself needs real files at its address, so change the rule before one is built with `download.` in it | Free, except a code-signing certificate |
-| `store.` | A page that sends buyers to a payment company's own checkout. Never card details on our own servers. Check Minecraft's usage rules first | A share of each sale |
+| `store.` | **Running,** as a coming-soon page of its own: see [store/README.md](../store/README.md). Later, real money only through a payment company's hosted checkout. Never card details on our own servers. Check Minecraft's usage rules first | Free; later a share of each sale |
 | `discord.` | **Running.** A Redirect Rule to the invite link | Free |
 | `status.` | **Running.** A Worker that checks the others every minute: see [status/README.md](../status/README.md) | Free |
 

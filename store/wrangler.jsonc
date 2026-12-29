@@ -1,0 +1,11 @@
+// store.koalaclient.net: the coming-soon page, only files. See README.md.
+{
+  "$schema": "../website/node_modules/wrangler/config-schema.json",
+  "name": "koala-client-store",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "./out", "html_handling": "auto-trailing-slash", "not_found_handling": "none" },
+  "routes": [{ "pattern": "store.koalaclient.net", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false
+}
