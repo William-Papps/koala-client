@@ -1,0 +1,11 @@
+// cdn.koalaclient.net: only files, no code that runs. See README.md.
+{
+  "$schema": "../website/node_modules/wrangler/config-schema.json",
+  "name": "koala-client-cdn",
+  "compatibility_date": "2026-12-22",
+  "assets": { "directory": "./files", "html_handling": "none", "not_found_handling": "none" },
+  "routes": [{ "pattern": "cdn.koalaclient.net", "custom_domain": true }],
+  "workers_dev": false,
+  "preview_urls": false,
+  "send_metrics": false
+}

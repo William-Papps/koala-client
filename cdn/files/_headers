@@ -1,0 +1,8 @@
+/*
+  Strict-Transport-Security: max-age=31536000
+  X-Content-Type-Options: nosniff
+  X-Robots-Tag: noindex
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox
+  Access-Control-Allow-Origin: *
+  Cross-Origin-Resource-Policy: cross-origin
+  Cache-Control: public, max-age=3600
