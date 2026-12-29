@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { NOT_OFFICIAL } from "@/components/site";
+import { DISCORD_URL, NOT_OFFICIAL } from "@/components/site";
 
 const LINK = "transition-colors hover:text-white";
 
@@ -15,7 +15,7 @@ export function SiteFooter() {
           </p>
           <p className="mt-4 text-xs leading-relaxed font-medium text-white/80">{NOT_OFFICIAL}</p>
         </div>
-        <nav aria-label="More pages" className="flex gap-6 md:flex-col md:gap-3 md:text-right">
+        <nav aria-label="More pages" className="flex flex-wrap gap-x-6 gap-y-3 md:flex-col md:gap-3 md:text-right">
           <Link href="/docs/credits" className={LINK}>
             Credits and licences
           </Link>
@@ -25,6 +25,9 @@ export function SiteFooter() {
           <Link href="/docs/servers" className={LINK}>
             Server rules
           </Link>
+          <a href={DISCORD_URL} className={LINK}>
+            Discord
+          </a>
         </nav>
       </div>
     </footer>

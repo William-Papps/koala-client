@@ -3,6 +3,8 @@ import type { Metadata, Viewport } from "next";
 // The site's address, for link previews. SITE_URL replaces it, for a copy somewhere else.
 const ADDRESS = process.env.NODE_ENV === "production" ? "https://koalaclient.net" : "http://localhost:3000";
 export const SITE_URL = (process.env.SITE_URL || ADDRESS).replace(/\/+$/, "");
+// Forwards to the server's invite: see HOSTING.md. A new invite changes nothing here.
+export const DISCORD_URL = "https://discord.koalaclient.net";
 export const SITE_NAME = "Koala Client";
 export const MC_VERSION = "26.3";
 export const SITE_TITLE = "Koala Client: a cosy Minecraft: Java Edition client in Rust";

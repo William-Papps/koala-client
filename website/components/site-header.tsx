@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MenuIcon, XIcon } from "@/components/icons";
+import { DISCORD_URL } from "@/components/site";
 
 const NAV = [
   { name: "Features", href: "/#features" },
@@ -29,16 +30,19 @@ export function SiteHeader() {
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 bg-background">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-10 px-6 lg:px-10">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center gap-10 px-6 md:gap-6 lg:gap-10 lg:px-10">
         <Link href="/" onClick={close} aria-label="Koala Client, home">
           <Image src="/logo.svg" alt="" width={174} height={28} unoptimized priority className="h-7 w-auto" />
         </Link>
-        <nav aria-label="Main" className="hidden gap-7 text-sm text-white/75 md:flex">
+        <nav aria-label="Main" className="hidden gap-5 text-sm whitespace-nowrap text-white/75 md:flex lg:gap-7">
           {NAV.map((item) => (
             <Link key={item.href} href={item.href} aria-current={pathname.startsWith(item.href) ? "page" : undefined} className="transition-colors hover:text-white aria-[current]:text-white">
               {item.name}
             </Link>
           ))}
+          <a href={DISCORD_URL} className="transition-colors hover:text-white">
+            Discord
+          </a>
         </nav>
         <Link href="/download" className="ml-auto inline-flex h-9 items-center rounded-lg bg-plum-lit px-4 text-sm font-medium transition-colors hover:bg-line">
           Download
@@ -61,6 +65,9 @@ export function SiteHeader() {
               {item.name}
             </Link>
           ))}
+          <a href={DISCORD_URL} onClick={close} className="flex h-12 items-center text-[17px] text-white/85">
+            Discord
+          </a>
         </nav>
       )}
     </header>
