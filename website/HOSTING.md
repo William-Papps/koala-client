@@ -9,6 +9,9 @@
 | The build, and the check that nothing private is in it | `scripts/build-static.mjs` |
 | Putting it online | `.github/workflows/website.yml` |
 | `www` to the main address | Cloudflare: Rules, Redirect Rules |
+| The DNS record `www` holds a placeholder address; the redirect answers before it is used | Cloudflare: DNS |
+| No email comes from this domain: SPF, DKIM and DMARC records that refuse all of it. Change them before ever sending any | Cloudflare: DNS |
+| No visitor tracking (Real user monitoring off), as the privacy page says | Cloudflare: Speed |
 | `http` to `https` | Cloudflare: SSL/TLS, Edge Certificates, Always Use HTTPS |
 
 Compression is automatic. HTML is checked for a newer version on every visit; files under `/_next/static` have a new name whenever they change, so browsers keep them for a year; pictures are kept for a day.
@@ -42,17 +45,17 @@ On this computer:
 - Next.js and Wrangler: `npm outdated` and `npm audit` once a month, on a branch.
 - The domain renews at Cloudflare every year. Keep auto-renew on and the card there valid.
 
-## The player service is not online
+## The player service
 
-`app/v1` needs one running server that remembers who plays, so the public build leaves it out (a plain `route.ts` is not a page there). Its texts in the guide and on the privacy page belong online only when the service is. It gets the address `api.koalaclient.net`.
+It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.md](../api/README.md). The site does not need it. No released game uses it yet, so its texts in the guide and on the privacy page are not online either.
 
 ## Addresses for later
 
-Nothing exists at these yet. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
+Only `api.` exists. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
 
 | Address | Plan | Cost |
 | --- | --- | --- |
-| `api.` | The player service, in a virtual machine of its own at home, behind Cloudflare Tunnel. It runs there unchanged. Moving it to a Worker with one Durable Object would free it from the home connection, once tested that Mojang answers Cloudflare's servers | Free |
+| `api.` | **Running.** The player service, in a virtual machine of its own at home, behind Cloudflare Tunnel. Moving it to a Worker with one Durable Object would free it from the home connection, once tested that Mojang answers Cloudflare's servers | Free |
 | `auth.` | Not needed yet: players sign in with Microsoft, and `api.` checks them with Mojang. Only for Koala accounts, if they ever come | Free |
 | `cdn.` | Cloudflare R2 with a custom domain, for cosmetics and update files | Free up to 10 GB; needs a payment card on file |
 | `download.` | The launcher. GitHub Releases first, R2 when that isn't enough. Signed files and published checksums | Free, except a code-signing certificate |
@@ -65,6 +68,6 @@ Nothing exists at these yet. Make a DNS record only on the day its service start
 - Only through Cloudflare Tunnel: it calls out, so no port is opened on the router and the home address stays hidden.
 - `cloudflared` runs in the service's own virtual machine, on a network that can't reach the rest of the house. One tunnel for each environment, and each hostname goes to one port; everything else answers 404.
 - Proxmox, SSH, router pages, databases and the owner's PC never get a public hostname, not even behind a login. Reach them over the home network or a private VPN.
-- One of the two servers runs the service, the other holds its backups and can take over.
-- A rate limit in Cloudflare in front of `api.` before the first player uses it.
+- The player service has nothing to back up. A service that keeps data needs its backups on the other server.
+- A rate limit in Cloudflare in front of every service. The free plan has one rule, used by `api.`.
 - The website must keep working when everything at home is off.
