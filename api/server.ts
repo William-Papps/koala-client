@@ -2,7 +2,6 @@
 // website/lib/presence.ts; this puts it on the machine's own address, where only the Cloudflare
 // Tunnel on the same machine can reach it. Run with: node api/server.ts [port]
 import { createServer } from "node:http";
-import { pathToFileURL } from "node:url";
 import { finish, presence, start, worn } from "../website/lib/presence.ts";
 
 const ROUTES = new Map<string, (request: Request) => Response | Promise<Response>>([
@@ -55,7 +54,7 @@ export function makeServer() {
   return server;
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+if (import.meta.main) {
   const port = Number(process.argv[2] ?? 8788);
   const server = makeServer().listen(port, "127.0.0.1", () => console.log(`player service ready on 127.0.0.1:${port}`));
   for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => server.close(() => process.exit(0)));
