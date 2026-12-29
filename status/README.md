@@ -19,6 +19,10 @@ Opening `/__scheduled?cron=*+*+*+*+*` there runs one check.
 
 To go back: Cloudflare dashboard, Workers & Pages, `koala-client-status`, Deployments, Rollback. The history stays.
 
+## Making it again from nothing
+
+Cloudflare refuses a Worker with a schedule until the account has a `workers.dev` name. Opening Workers & Pages in the dashboard once makes it; nothing is published there. The first check can take 15 minutes to come after the first publishing.
+
 ## Cost
 
 Free. The free plan's daily limits are far above what it uses. If one is reached, checks or the page fail until midnight UTC; nothing is charged. Deleting the Worker deletes the history.

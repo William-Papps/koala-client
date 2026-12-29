@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { DISCORD_URL, NOT_OFFICIAL } from "@/components/site";
+import { DISCORD_URL, NOT_OFFICIAL, STATUS_URL } from "@/components/site";
 
 const LINK = "transition-colors hover:text-white";
 
@@ -27,6 +27,9 @@ export function SiteFooter() {
           </Link>
           <a href={DISCORD_URL} className={LINK}>
             Discord
+          </a>
+          <a href={STATUS_URL} className={LINK}>
+            Status
           </a>
         </nav>
       </div>
