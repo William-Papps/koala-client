@@ -10,6 +10,7 @@ export function setUp(sql) {
   sql("CREATE TABLE IF NOT EXISTS day (service TEXT, day TEXT, checks INTEGER NOT NULL, fails INTEGER NOT NULL, PRIMARY KEY (service, day))");
   sql("CREATE TABLE IF NOT EXISTS outage (service TEXT, start INTEGER, end INTEGER, PRIMARY KEY (service, start))");
   sql("CREATE TABLE IF NOT EXISTS told (service TEXT PRIMARY KEY, down INTEGER NOT NULL)");
+  sql("CREATE TABLE IF NOT EXISTS report (host TEXT PRIMARY KEY, at INTEGER NOT NULL, body TEXT NOT NULL)");
 }
 
 /** `results` is `{ website: true, api: false }`. */

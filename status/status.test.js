@@ -5,6 +5,8 @@ import { test } from "node:test";
 import { length, message, send } from "./alerts.js";
 import { news, read, record, setUp, told } from "./history.js";
 import { page } from "./page.js";
+import { accept, keep, trouble } from "./reports.js";
+import { generateKeyPairSync, sign } from "node:crypto";
 import { SERVICES, check } from "./services.js";
 
 const MIN = 60_000;
@@ -98,4 +100,56 @@ test("an alert goes only to a Discord webhook, and counts only when taken", asyn
   sent = null;
   assert.equal(await send("https://elsewhere.example/api/webhooks/1/a", [], say(200)), false);
   assert.equal(sent, null);
+});
+
+const { privateKey, publicKey } = generateKeyPairSync("ed25519");
+const hosts = { vault: { public: publicKey.export({ format: "der", type: "spki" }).subarray(12).toString("base64"), quiet: 60, backup: 26 } };
+const signed = (said, key = privateKey) => {
+  const body = JSON.stringify(said);
+  return new Request("https://x/report", { method: "POST", body, headers: { "x-koala-signature": sign(null, Buffer.from(body), key).toString("base64") } });
+};
+const fine = (at, used = 50, backup = { good: at, problem: "" }) => ({ host: "vault", at, disks: [{ name: "/", used }], backup });
+
+test("only a machine's own fresh and signed report counts, once", async () => {
+  const sql = store();
+  const said = await accept(signed(fine(T)), hosts, T);
+  assert.equal(said.host, "vault");
+  assert.deepEqual([keep(sql, said, T), keep(sql, said, T + 1)], [true, false]);
+  const other = generateKeyPairSync("ed25519").privateKey;
+  for (const [request, now] of [
+    [signed(fine(T), other), T],
+    [signed(fine(T)), T + 11 * MIN],
+    [signed({ ...fine(T), host: "toString" }), T],
+    [signed({ ...fine(T), disks: [{ name: "/", used: "9" }].concat([{ name: "/", used: 101 }]) }), T],
+    [new Request("https://x/report", { method: "POST", body: JSON.stringify(fine(T)) }), T],
+    [new Request("https://x/report", { method: "POST", body: "no" }), T],
+  ]) assert.equal(await accept(request, hosts, now), null);
+});
+
+test("70, 80 and 90% are each said once, and it doesn't flutter", () => {
+  const sql = store();
+  const heard = [];
+  [50, 70, 71, 69, 70, 81, 92, 91, 60].forEach((used, i) => {
+    keep(sql, fine(T + i * MIN, used), T + i * MIN);
+    const items = trouble(sql, hosts, T + i * MIN);
+    heard.push(...items.map((n) => `${n.down}`));
+    told(sql, items);
+  });
+  assert.deepEqual(heard, ["1", "2", "3", "0"]);
+});
+
+test("a failed or old backup and a silent machine are news, and so is their end", () => {
+  const sql = store();
+  const step = (said, now) => {
+    if (said) keep(sql, said, now);
+    const items = trouble(sql, hosts, now);
+    told(sql, items);
+    return message(items).split("\n").slice(0, -1).join("\n");
+  };
+  assert.equal(step(null, T), "");
+  assert.equal(step(fine(T), T), "");
+  assert.match(step(fine(T + MIN, 50, { good: T, problem: "there is no room @everyone" }), T + MIN), /needs a look.*there is no room {2}everyone/);
+  assert.match(step(fine(T + 2 * MIN), T + 2 * MIN), /in order again/);
+  assert.match(step(fine(T + 27 * 60 * MIN, 50, { good: T, problem: "" }), T + 27 * 60 * MIN), /needs a look/);
+  assert.match(step(null, T + 29 * 60 * MIN), /gone quiet/);
 });

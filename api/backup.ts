@@ -1,11 +1,18 @@
 // Copies of the lasting data (database.ts), and putting one back. A copy counts only once it was
 // opened and read from end to end.
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync, statfsSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { FILE, FORM } from "./database.ts";
 
-const KEPT = 14;
+/** Days kept beside the data. The long history is on another machine (vault/). */
+const KEPT = 7;
+/** What a copy must leave free: a full disk would stop the service itself from writing. */
+const SPARE = 500_000_000;
+const freeOn = (folder: string) => {
+  const s = statfsSync(folder);
+  return s.bavail * s.bsize;
+};
 const COPY = /^koala-\d{4}-\d\d-\d\d\.db$/;
 
 /** Reads all of `file` and says what is in it. Throws when anything is wrong with it. */
@@ -28,9 +35,10 @@ export function check(file: string) {
 export const copies = (folder: string): string[] =>
   existsSync(join(folder, "backup")) ? readdirSync(join(folder, "backup")).filter((f) => COPY.test(f)).sort().map((f) => join(folder, "backup", f)) : [];
 
-/** A whole copy, also while the service runs: one for each day, the last two weeks'. */
-export function backUp(folder: string, now = new Date()): string {
+/** A whole copy, also while the service runs: one for each day, the last week's. */
+export function backUp(folder: string, now = new Date(), free = freeOn): string {
   mkdirSync(join(folder, "backup"), { recursive: true });
+  if (free(folder) < statSync(join(folder, FILE)).size + SPARE) throw new Error("too little space for a copy: the earlier ones stay");
   const name = join(folder, "backup", `koala-${now.toISOString().slice(0, 10)}.db`);
   const new_ = `${name}.new`;
   rmSync(new_, { force: true });
