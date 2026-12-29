@@ -50,4 +50,9 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
       - name: Visit every page
         if: github.event_name != 'pull_request'
-        run: sleep 20 && npm run check:site -- https://koalaclient.net
+        # Twice: for a minute after publishing, Cloudflare can still answer with the version before.
+        run: |
+          sleep 20
+          npm run check:site -- https://koalaclient.net && exit 0
+          sleep 45
+          npm run check:site -- https://koalaclient.net
