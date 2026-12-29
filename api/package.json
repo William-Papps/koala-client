@@ -1,0 +1,5 @@
+{
+  "name": "koala-client-api",
+  "private": true,
+  "type": "module"
+}

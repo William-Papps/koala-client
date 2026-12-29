@@ -9,6 +9,7 @@
     "check:site": "node scripts/check-site.mjs",
     "start": "next start",
     "lint": "eslint",
+    "test": "node --test tests/presence.test.ts",
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {

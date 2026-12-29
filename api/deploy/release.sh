@@ -1,0 +1,51 @@
+#!/bin/sh
+# Runs on the VM: install <archive> | rollback | status
+set -eu
+BASE=/srv/koala-api
+current() { basename "$(readlink "$BASE/app" 2>/dev/null || true)"; }
+names() { find "$BASE/releases" -mindepth 1 -maxdepth 1 -type d -printf '%f\n' | sort; }
+healthy() {
+  i=0
+  while [ "$i" -lt 20 ]; do
+    curl -fsS -m 2 http://127.0.0.1:8788/healthz >/dev/null 2>&1 && return 0
+    i=$((i + 1)); sleep 1
+  done
+  return 1
+}
+switch_to() {
+  ln -sfn "$BASE/releases/$1" "$BASE/app"
+  sudo install -m 0644 "$BASE/app/api/deploy/koala-api.service" "$BASE/app/api/deploy/koala-tunnel.service" /etc/systemd/system/
+  sudo systemctl daemon-reload
+  sudo systemctl enable koala-api >/dev/null 2>&1
+  sudo systemctl restart koala-api
+  if systemctl is-enabled -q koala-tunnel 2>/dev/null; then sudo systemctl restart koala-tunnel; fi
+  healthy && echo "Running: $1"
+}
+case "${1:-}" in
+  install)
+    name="$(basename "$2" .tar.gz)"
+    before="$(current)"
+    mkdir -p "$BASE/releases/$name"
+    tar -xzf "$2" -C "$BASE/releases/$name"
+    rm -f "$2"
+    chmod -R a+rX "$BASE/releases/$name"
+    if ! switch_to "$name"; then
+      sudo journalctl -u koala-api -n 20 --no-pager
+      [ -z "$before" ] || { echo "It does not answer. Going back to $before."; switch_to "$before"; }
+      exit 1
+    fi
+    names | head -n -5 | while read -r old; do [ "$old" = "$name" ] || rm -rf "${BASE:?}/releases/$old"; done
+    ;;
+  rollback)
+    target="$(names | awk -v cur="$(current)" '$0 < cur' | tail -n 1)"
+    [ -n "$target" ] || { echo "There is no earlier release." >&2; exit 1; }
+    switch_to "$target"
+    ;;
+  status)
+    echo "Release: $(current)"
+    systemctl is-active koala-api koala-tunnel || true
+    free -m | sed -n 1,2p; df -h / | tail -1
+    sudo journalctl -u koala-api -u koala-tunnel -n 15 --no-pager
+    ;;
+  *) echo "install <archive> | rollback | status" >&2; exit 1 ;;
+esac
