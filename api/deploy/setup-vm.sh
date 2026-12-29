@@ -45,6 +45,8 @@ sudo ufw --force reset >/dev/null
 sudo ufw default deny incoming >/dev/null
 sudo ufw default allow outgoing >/dev/null
 sudo ufw allow from "$LAN" to any port 22 proto tcp >/dev/null
+# Answers of an SSH session that was open before the firewall was: it does not know that one yet.
+sudo ufw allow out proto tcp from any port 22 to "$LAN" >/dev/null
 sudo ufw allow out to "$GATEWAY" port 53 >/dev/null
 sudo ufw allow out to "$GATEWAY" port 67 proto udp >/dev/null
 for range in 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 169.254.0.0/16 100.64.0.0/10; do sudo ufw deny out to "$range" >/dev/null; done
