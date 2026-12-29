@@ -1,12 +1,51 @@
 # api.koalaclient.net
 
-The player service: which of the players near you use Koala Client. What it does is in `website/lib/presence.ts`; this folder runs it and puts it on the internet.
+The player service: which of the players near you use Koala Client, and who owns and wears which cosmetics. This folder runs it and puts it on the internet.
 
     game -> Cloudflare (HTTPS, request limit) -> tunnel -> cloudflared -> 127.0.0.1:8788
 
 It runs in a virtual machine of its own, `koala-api`, on the Proxmox server at home (1 core, 1 GB, 10 GB, Debian 13). The machine calls Cloudflare, never the other way round, so no port is open on the router. Its firewall lets in SSH from the home network only, and lets nothing out to the home network except questions to its name server.
 
-Everything is kept in memory. A restart forgets who is playing; games sign in again by themselves. There is nothing to back up, and names, ids and addresses are not logged.
+A restart forgets who is playing; games sign in again by themselves. Names, ids and addresses are not logged.
+
+## Its parts
+
+| File | What it does | Keeps |
+| --- | --- | --- |
+| `website/lib/presence.ts` | sign-in through Mojang, and who plays Koala now | memory only |
+| `ownership.ts` | which account owns which cosmetic; grants, orders, presents, refunds | `koala.db` |
+| `cosmetics.ts` | what each player wears, and telling games of a change | `koala.db` |
+| `content.ts` | the released catalogue and files, from a signed list | nothing |
+| `database.ts`, `backup.ts` | the data file, its copies, putting one back | |
+| `server.ts`, `admin.ts` | the internet's side, the administrator's side | |
+
+Without `KOALA_CONTENT` and `KOALA_CONTENT_KEY` (in `/etc/koala-api.env` on the machine) only presence runs.
+
+## Who owns what
+
+- **An account is its Minecraft UUID, as Mojang confirmed it.** Names are only shown. A new name, computer or installation changes nothing; another account is another inventory.
+- **One record for each account and cosmetic.** The database refuses a second one, and refuses to move one.
+- **No request of a player gives, takes or moves anything.** Only `admin.ts` does today:
+
+      sh /srv/koala-api/app/api/deploy/release.sh admin grant <UUID> <cosmetic>
+
+- **The same order twice gives once.** An order for what is owned already is kept as `duplicate`: the shop owes that money back. A shop asks `missing` before it sells.
+- **A refund takes back what that order gave,** unless it was also granted or bought otherwise. **A present stays with who got it,** also when its giver has their money back. Whoever sells presents has to settle that with the giver.
+
+For later: a payment provider's checked message calls `fulfil` and `undo`. A wallet puts its own table beside these and takes its Credits and calls `fulfil` inside one `Database.whole`, so both happen or neither. Nothing here handles money, and no shop is connected.
+
+## Switching accounts in the game
+
+Each account signs in for itself and gets a session of its own, bound to its UUID. `/v1/auth/finish` also says the `uuid` and `name` that Mojang confirmed, so that a game can check it got the account it asked for. Before a switch the game says `{"listed": false}` to `/v1/presence` with the old session; without that the old account is shown as playing for up to 12 minutes.
+
+## Copies
+
+The service makes a checked copy each day and keeps 14, on its own machine (`/var/lib/koala-api/backup`). That doesn't help when the machine or the server is lost, so fetch one onto another computer:
+
+    powershell -File api\deploy\deploy.ps1 -Backup             # to "Koala backups" in your user folder, the last 60
+    powershell -File api\deploy\deploy.ps1 -Restore <file>     # puts one back
+
+They hold UUIDs, names and orders: keep them private. Restoring reads the file from end to end first, stops the service for a moment, and keeps what was there as `before-restore-...db` in the data folder.
 
 ## Everyday
 

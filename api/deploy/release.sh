@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs on the VM: install <archive> | rollback | status | admin <command>
+# Runs on the VM: install <archive> | rollback | status | admin <command> | copy <file> | restore <file>
 set -eu
 BASE=/srv/koala-api
 current() { basename "$(readlink "$BASE/app" 2>/dev/null || true)"; }
@@ -20,6 +20,11 @@ switch_to() {
   sudo systemctl restart koala-api
   if systemctl is-enabled -q koala-tunnel 2>/dev/null; then sudo systemctl restart koala-tunnel; fi
   healthy && echo "Running: $1"
+}
+# As the service's own user, so its files stay its own (api/admin.ts says which commands there are).
+admin() {
+  sudo systemd-run -q --pipe --wait --collect -p DynamicUser=yes -p User=koala-api -p StateDirectory=koala-api -p StateDirectoryMode=0700 -p UMask=0077 \
+    -p EnvironmentFile=-/etc/koala-api.env -E KOALA_API_DATA=/var/lib/koala-api /usr/bin/node "$BASE/app/api/admin.ts" "$@"
 }
 case "${1:-}" in
   install)
@@ -48,10 +53,22 @@ case "${1:-}" in
     sudo journalctl -u koala-api -u koala-tunnel -n 15 --no-pager
     ;;
   admin)
-    # As the service's own user, so its files stay its own (api/admin.ts says which commands there are).
     shift
-    exec sudo systemd-run -q --pipe --wait --collect -p DynamicUser=yes -p User=koala-api -p StateDirectory=koala-api \
-      -p EnvironmentFile=/etc/koala-api.env -E KOALA_API_DATA=/var/lib/koala-api /usr/bin/node "$BASE/app/api/admin.ts" "$@"
+    admin "$@"
     ;;
-  *) echo "install <archive> | rollback | status | admin <command>" >&2; exit 1 ;;
+  copy)
+    # A checked copy of who owns what, for deploy.ps1 to fetch.
+    (umask 077; admin send > "$2")
+    ;;
+  restore)
+    # Reads it first: a bad file never stops the service. Then the service is only away for the exchange.
+    /usr/bin/node "$BASE/app/api/admin.ts" check "$2"
+    sudo systemctl stop koala-api
+    failed=0
+    admin restore - < "$2" || failed=1
+    sudo systemctl start koala-api
+    rm -f "$2"
+    healthy && [ "$failed" -eq 0 ] || { echo "It was not restored." >&2; exit 1; }
+    ;;
+  *) echo "install <archive> | rollback | status | admin <command> | copy <file> | restore <file>" >&2; exit 1 ;;
 esac

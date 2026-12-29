@@ -43,6 +43,28 @@ test("another account is another inventory at once, and the first one's is still
   assert.equal((await ask("PUT", "/v1/equipped", { slot: "hat", item: "hat_b" }, alex)).status, 403);
 });
 
+test("a sign-in says whose it is, and sessions of two accounts never mix", async () => {
+  const { ownership, ask } = await service("sessions");
+  ownership.grant(ALEX, "hat_a");
+  ownership.grant(STEVE, "hat_b");
+  const real = globalThis.fetch;
+  const { server_id } = await start().json();
+  globalThis.fetch = async () => Response.json({ id: ALEX, name: "Alexandra" });
+  const answer = await (await finish(new Request("http://x/", { method: "POST", body: JSON.stringify({ server_id, name: "Alex" }) }))).json();
+  globalThis.fetch = real;
+  assert.deepEqual([answer.uuid, answer.name], [ALEX, "Alexandra"]);
+  // Quickly to and fro, with requests of both under way at once.
+  const [alex, steve] = [answer.session, await mojang(STEVE, "Steve")];
+  const seen = await Promise.all(Array.from({ length: 40 }, (_, n) => ask("GET", "/v1/me", undefined, n % 2 ? steve : alex)));
+  seen.forEach(({ body }, n) => assert.deepEqual([body.uuid, body.owned], n % 2 ? [STEVE, ["hat_b"]] : [ALEX, ["hat_a"]]));
+  // A sign-in that fails leaves the other account's session as it was.
+  globalThis.fetch = async () => new Response(null, { status: 204 });
+  const refused = await finish(new Request("http://x/", { method: "POST", body: JSON.stringify({ server_id: (await start().json()).server_id, name: "Steve" }) }));
+  globalThis.fetch = real;
+  assert.equal(refused.status, 401);
+  assert.equal((await ask("GET", "/v1/me", undefined, alex)).body.uuid, ALEX);
+});
+
 test("a new name keeps everything, and the old name's next owner gets nothing", async () => {
   const { ownership, ask } = await service("rename");
   onSignIn((uuid, name) => ownership.signedIn(uuid, name));
