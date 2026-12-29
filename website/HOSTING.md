@@ -9,7 +9,8 @@
 | The build, and the check that nothing private is in it | `scripts/build-static.mjs` |
 | Putting it online | `.github/workflows/website.yml` |
 | `www` to the main address | Cloudflare: Rules, Redirect Rules |
-| The DNS record `www` holds a placeholder address; the redirect answers before it is used | Cloudflare: DNS |
+| `discord` to the Discord invite, rule **Discord invite**. It is a temporary redirect (302), so a new invite works at once: change the rule's Target URL | Cloudflare: Rules, Redirect Rules |
+| The DNS records `www` and `discord` hold a placeholder address; the redirect answers before it is used | Cloudflare: DNS |
 | No email comes from this domain: SPF, DKIM and DMARC records that refuse all of it. Change them before ever sending any | Cloudflare: DNS |
 | No visitor tracking (Real user monitoring off), as the privacy page says | Cloudflare: Speed |
 | `http` to `https` | Cloudflare: SSL/TLS, Edge Certificates, Always Use HTTPS |
@@ -51,7 +52,7 @@ It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.
 
 ## Addresses for later
 
-Only `api.` exists. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
+Only `api.` and `discord.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
 
 | Address | Plan | Cost |
 | --- | --- | --- |
@@ -60,7 +61,7 @@ Only `api.` exists. Make a DNS record only on the day its service starts: a reco
 | `cdn.` | Cloudflare R2 with a custom domain, for cosmetics and update files | Free up to 10 GB; needs a payment card on file |
 | `download.` | The launcher. GitHub Releases first, R2 when that isn't enough. Signed files and published checksums | Free, except a code-signing certificate |
 | `store.` | A page that sends buyers to a payment company's own checkout. Never card details on our own servers. Check Minecraft's usage rules first | A share of each sale |
-| `discord.` | A Redirect Rule to the invite link | Free |
+| `discord.` | **Running.** A Redirect Rule to the invite link | Free |
 | `status.` | Somewhere that doesn't depend on our servers, such as a hosted status page | Free plans exist |
 
 ### Rules for anything at home
