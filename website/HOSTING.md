@@ -52,14 +52,14 @@ It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.
 
 ## Addresses for later
 
-Only `api.`, `discord.` and `status.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
+Only `api.`, `discord.`, `download.` and `status.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
 
 | Address | Plan | Cost |
 | --- | --- | --- |
 | `api.` | **Running.** The player service, in a virtual machine of its own at home, behind Cloudflare Tunnel. Moving it to a Worker with one Durable Object would free it from the home connection, once tested that Mojang answers Cloudflare's servers | Free |
 | `auth.` | Not needed yet: players sign in with Microsoft, and `api.` checks them with Mojang. Only for Koala accounts, if they ever come | Free |
 | `cdn.` | Cloudflare R2 with a custom domain, for cosmetics and update files | Free up to 10 GB; needs a payment card on file |
-| `download.` | The launcher. GitHub Releases first, R2 when that isn't enough. Signed files and published checksums | Free, except a code-signing certificate |
+| `download.` | **Forwards to the site's Download page** for now: the Redirect Rule "Download page" (temporary, every path) and a placeholder DNS record. There is no release yet. For the launcher: GitHub Releases first, R2 when that isn't enough; signed files and published checksums. A launcher that updates itself needs real files at its address, so change the rule before one is built with `download.` in it | Free, except a code-signing certificate |
 | `store.` | A page that sends buyers to a payment company's own checkout. Never card details on our own servers. Check Minecraft's usage rules first | A share of each sale |
 | `discord.` | **Running.** A Redirect Rule to the invite link | Free |
 | `status.` | **Running.** A Worker that checks the others every minute: see [status/README.md](../status/README.md) | Free |
