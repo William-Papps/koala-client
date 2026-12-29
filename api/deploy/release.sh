@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs on the VM: install <archive> | rollback | status | admin <command> | copy <file> | restore <file>
+# Runs on the VM: install <archive> | rollback | status | admin <command> | economy <command> | copy <file> | restore <file>
 set -eu
 BASE=/srv/koala-api
 current() { basename "$(readlink "$BASE/app" 2>/dev/null || true)"; }
@@ -21,11 +21,13 @@ switch_to() {
   if systemctl is-enabled -q koala-tunnel 2>/dev/null; then sudo systemctl restart koala-tunnel; fi
   healthy && echo "Running: $1"
 }
-# As the service's own user, so its files stay its own (api/admin.ts says which commands there are).
-admin() {
+# As the service's own user, so its files stay its own. The first word is the program: admin.ts or koala-admin.ts.
+run_as() {
+  program="$1"; shift
   sudo systemd-run -q --pipe --wait --collect -p DynamicUser=yes -p User=koala-api -p StateDirectory=koala-api -p StateDirectoryMode=0700 -p UMask=0077 \
-    -p EnvironmentFile=-/etc/koala-api.env -E KOALA_API_DATA=/var/lib/koala-api /usr/bin/node "$BASE/app/api/admin.ts" "$@"
+    -p EnvironmentFile=-/etc/koala-api.env -E KOALA_API_DATA=/var/lib/koala-api /usr/bin/node "$BASE/app/api/$program" "$@"
 }
+admin() { run_as admin.ts "$@"; }
 case "${1:-}" in
   install)
     name="$(basename "$2" .tar.gz)"
@@ -56,6 +58,11 @@ case "${1:-}" in
     shift
     admin "$@"
     ;;
+  economy)
+    # Leaves, gifts, rewards and the store. It needs KOALA_ADMINS in /etc/koala-api.env.
+    shift
+    run_as koala-admin.ts "$@"
+    ;;
   copy)
     # A checked copy of who owns what, for deploy.ps1 to fetch.
     (umask 077; admin send > "$2")
@@ -70,5 +77,5 @@ case "${1:-}" in
     rm -f "$2"
     healthy && [ "$failed" -eq 0 ] || { echo "It was not restored." >&2; exit 1; }
     ;;
-  *) echo "install <archive> | rollback | status | admin <command> | copy <file> | restore <file>" >&2; exit 1 ;;
+  *) echo "install <archive> | rollback | status | admin <command> | economy <command> | copy <file> | restore <file>" >&2; exit 1 ;;
 esac

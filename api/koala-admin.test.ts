@@ -1,0 +1,115 @@
+// Run with: node --test api/koala-admin.test.ts
+import assert from "node:assert/strict";
+import { join } from "node:path";
+import { test } from "node:test";
+import { ALEX, BUDDY, HATS, KEY, SOLD, STEVE, folder, release, service } from "./fixtures.ts";
+import { koalaAdmin, leaves, parse } from "./koala-admin.ts";
+
+const WHY = ["--reason", "a test"];
+
+async function set(name: string) {
+  const data = join(folder, name);
+  const s = await service(name, data);
+  release(name, 2, [...HATS, BUDDY], () => {}, [SOLD]);
+  await s.content.look();
+  const env = { KOALA_CONTENT: s.place, KOALA_CONTENT_KEY: KEY, KOALA_CONTENT_CHANNEL: "test", KOALA_API_DATA: data, KOALA_DEV_PLAYERS: "Alex,Steve" };
+  const run = (line: string, more: string[] = [], input = "", using: NodeJS.ProcessEnv = env) => koalaAdmin(["--env", "development", "--operator", "tester", ...line.split(" "), ...more], using, input);
+  return { ...s, env, run };
+}
+
+test("Leaves are granted and taken, with the account shown and everything written down", async () => {
+  const s = await set("admin-leaves");
+  const given = await s.run("leaves grant alex 100,000", WHY);
+  assert.match(given.text, /^Alex {2}[0-9a-f-]{36} {2}\(made up, for tests\)\nGiven: 100,000 Leaves\. Before: 0 Leaves\. Now: 100,000 Leaves\.$/);
+  assert.equal((await s.run(`leaves balance ${ALEX}`)).text.split("\n")[1], "100,000 Leaves");
+  await s.run("leaves remove Alex 1", WHY);
+  await assert.rejects(s.run("leaves remove Alex 100000", WHY), /not enough/);
+  for (const amount of ["0", "-5", "1.5", "1e3", "x", "", "99999999999"]) await assert.rejects(s.run(`leaves grant Alex ${amount}`, WHY), /How many/);
+  const lines = s.wallet.lines(ALEX);
+  assert.deepEqual(lines.map((l) => [l.delta, l.balance, l.who, l.reason]), [[-1, 99_999, "admin tester", "a test"], [100_000, 100_000, "admin tester", "a test"]]);
+  assert.match((await s.run("audit")).text, /admin tester {2}leaves grant .* 100000 lt_[0-9a-f]{24}: a test/);
+  assert.match((await s.run("reconcile")).text, /1 wallets with 99,999 Leaves/);
+  assert.deepEqual([leaves(1), leaves(0), leaves(1000)], ["1 Leaf", "0 Leaves", "1,000 Leaves"]);
+});
+
+test("nothing happens without an environment, a reason, a known account or the right to it", async () => {
+  const s = await set("admin-rules");
+  const plain = (...a: string[]) => koalaAdmin(a, s.env);
+  await assert.rejects(plain("leaves", "grant", "Alex", "5", ...WHY), /Say which data/);
+  await assert.rejects(plain("--env", "real", "leaves", "balance", "Alex"), /Say which data/);
+  await assert.rejects(s.run("leaves grant Alex 5"), /reason/);
+  await assert.rejects(s.run("leaves grant Alex 5", ["--reason", "  "]), /reason/);
+  await assert.rejects(s.run("leaves grant not-a-player! 5", WHY), /no Minecraft name/);
+  assert.throws(() => parse(["leaves", "steal"]), /koala-admin/);
+  assert.throws(() => parse(["audit", "--force"]), /no --force/);
+  // The production data needs a named administrator, and development data never passes for it.
+  const real = (admins?: string) => koalaAdmin(["--env", "production", "--operator", "tester", "leaves", "grant", ALEX, "5", ...WHY], { ...s.env, KOALA_ADMINS: admins });
+  await assert.rejects(real(), /no administrator/);
+  await assert.rejects(real("somebody"), /no administrator/);
+  await assert.rejects(real("tester"), /development data, not production/);
+  assert.equal(s.wallet.balance(ALEX), 0);
+});
+
+test("a try changes nothing, and what was shown is what is done", async () => {
+  const s = await set("admin-dry");
+  const tried = await s.run("leaves grant Alex 500", [...WHY, "--dry-run"]);
+  assert.match(tried.text, /Now: 500 Leaves/);
+  assert.deepEqual([tried.expect, s.wallet.balance(ALEX), s.ownership.history(ALEX)], [ALEX, 0, []]);
+  // The name went to somebody else between looking and doing.
+  await assert.rejects(s.run("leaves grant Steve 500", [...WHY, "--expect", ALEX]), /another account/);
+  assert.equal(s.wallet.balance(STEVE), 0);
+});
+
+test("the same grant twice by mistake is one", async () => {
+  const s = await set("admin-twice");
+  await s.run("leaves grant Alex 500", [...WHY, "--key", "ticket-17"]);
+  assert.match((await s.run("leaves grant Alex 500", [...WHY, "--key", "ticket-17"])).text, /done already/);
+  await assert.rejects(s.run("leaves grant Alex 600", [...WHY, "--key", "ticket-17"]), /something else/);
+  await assert.rejects(s.run("leaves grant Alex 500", WHY), /--again/);
+  assert.equal(s.wallet.balance(ALEX), 500);
+  await s.run("leaves grant Alex 500", [...WHY, "--again"]);
+  await s.run("leaves grant Alex 501", WHY);
+  assert.equal(s.wallet.balance(ALEX), 1501);
+});
+
+test("cosmetics, the store and transactions", async () => {
+  const s = await set("admin-store");
+  assert.match((await s.run("store list")).text, /koala_buddy +not sold {2}1,000 Leaves/);
+  await assert.rejects(s.run("store enable bundle", WHY), /available/);
+  await assert.rejects(s.run("store enable nothing", WHY), /no such product/);
+  assert.match((await s.run("store enable koala_buddy", WHY)).text, /is for sale/);
+  assert.equal((await s.run("store enable koala_buddy", WHY)).nothing, true);
+  await s.run("leaves grant Alex 5000", WHY);
+  const alex = await s.signIn("Alex");
+  const bought = (await s.ask("POST", "/v1/orders", { key: "0123456789abcdef", account: ALEX, product: "koala_buddy", price: 1000 }, alex)).body.order.id;
+  await s.run("store disable koala_buddy", WHY);
+  assert.deepEqual((await s.ask("GET", "/v1/store")).body.sale, {});
+  assert.match((await s.run(`transaction ${bought}`)).text, /order: koala_buddy, paid/);
+  assert.match((await s.run("inventory Alex")).text, new RegExp(`koala_buddy {2}bought or given ${bought}`));
+  assert.match((await s.run("cosmetic revoke Alex koala_buddy", WHY)).text, /no grant .* reverse that transaction/);
+  assert.match((await s.run("cosmetic grant Alex hat_a", WHY).catch((e) => e)).message, /file isn't right/);
+  await s.run("cosmetic grant Steve koala_buddy", WHY);
+  assert.deepEqual((await s.ask("GET", "/v1/me", undefined, await s.signIn("Steve"))).body.notices.map((n: any) => [n.kind, n.name, n.from]), [["grant", "KOALA_BUDDY", null]]);
+  await s.run("cosmetic revoke Steve koala_buddy", WHY);
+  assert.deepEqual(s.ownership.owned(STEVE), []);
+  assert.match((await s.run(`reverse ${bought}`, WHY)).text, /Undone: purchase of 1,000 Leaves\. Now: 5,000 Leaves\. Taken back: koala_buddy/);
+  await assert.rejects(s.run(`reverse ${bought}`, WHY), /already/);
+  assert.match((await s.run("transactions Alex")).text, /\+1,000 .* refund/);
+  assert.match((await s.run("player inspect Alex")).text, /5,000 Leaves\n {2}owns: nothing\n {2}beta reward: none/);
+  await s.run("reconcile");
+});
+
+test("a reviewed list of beta players is taken whole or not at all, and twice is once", async () => {
+  const s = await set("admin-beta");
+  await assert.rejects(s.run("beta import list", WHY, "Alex\nnot a name\n"), /Nothing was done/);
+  assert.equal(s.shop.rewards.state("beta", ALEX), "none");
+  const list = `# the first testers\nAlex\n\n${STEVE}  # Steve\nalex\n`;
+  assert.match((await s.run("beta import list", [...WHY, "--dry-run"], list)).text, /2 may take/);
+  assert.equal(s.shop.rewards.state("beta", ALEX), "none");
+  assert.match((await s.run("beta import list", WHY, list)).text, /2 may take/);
+  assert.match((await s.run("beta import list", WHY, list)).text, /0 may take the beta reward now, 2 could/);
+  assert.match((await s.run("beta grant Alex", WHY)).text, /Nothing to do/);
+  assert.match((await s.run("beta revoke Steve", WHY)).text, /May not/);
+  assert.deepEqual([s.ownership.owned(ALEX), s.shop.rewards.state("beta", STEVE)], [[], "taken back"]);
+  assert.match((await s.run("beta list")).text, /Alex +waiting {2}a test/);
+});

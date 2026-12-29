@@ -53,11 +53,11 @@ if ($Restore) {
 
 Push-Location $root
 try {
-    & node --test api/server.test.ts api/cosmetics.test.ts api/ownership.test.ts api/disputes.test.ts website/tests/presence.test.ts
+    & node --test api/server.test.ts api/cosmetics.test.ts api/ownership.test.ts api/disputes.test.ts api/shop.test.ts api/koala-admin.test.ts website/tests/presence.test.ts
     if ($LASTEXITCODE) { throw 'Tests failed. Nothing was sent.' }
     $name = '{0}-{1}' -f (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss'), (& git rev-parse --short HEAD)
     $archive = Join-Path $env:TEMP "$name.tar.gz"
-    & (Join-Path $env:SystemRoot 'System32\tar.exe') -czf $archive api/package.json api/server.ts api/content.ts api/cosmetics.ts api/ownership.ts api/disputes.ts api/database.ts api/backup.ts api/admin.ts website/lib/presence.ts api/deploy/koala-api.service api/deploy/koala-tunnel.service api/deploy/release.sh api/deploy/copy-out.sh api/deploy/allow-backup.sh
+    & (Join-Path $env:SystemRoot 'System32\tar.exe') -czf $archive api/package.json api/server.ts api/content.ts api/cosmetics.ts api/ownership.ts api/disputes.ts api/database.ts api/backup.ts api/admin.ts api/made.ts api/names.ts api/wallet.ts api/rewards.ts api/shop.ts api/koala-admin.ts website/lib/presence.ts api/deploy/koala-api.service api/deploy/koala-tunnel.service api/deploy/release.sh api/deploy/copy-out.sh api/deploy/allow-backup.sh
     if ($LASTEXITCODE) { throw 'Could not pack the release.' }
     Send-Vm (Join-Path $PSScriptRoot 'release.sh') '/srv/koala-api/release.sh'
     Send-Vm $archive "/srv/koala-api/releases/$name.tar.gz"
