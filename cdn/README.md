@@ -11,6 +11,10 @@ Put it in `files` and push to `main`. `.github/workflows/cdn.yml` checks the fol
 - **Give a changed file a new name,** such as `cape-2.png`. Copies are kept for an hour in browsers and may be kept longer in programs.
 - `check.mjs` allows a few file types. Programs, archives and web pages are left out on purpose.
 
+## Cosmetics, news and switches
+
+`files/content/` is what `koala content release` wrote in its `public/` folder: a signed list and the files it names. Copy the whole folder over the old one (nothing in it needs deleting), and push. Games find it within minutes; how it works is in `docs/content.md` of the game's source. It holds nothing secret: the key that signs it never comes here.
+
 ## Limits
 
 25 MB for one file and 20,000 files. A stopped download starts again from the beginning: this hosting doesn't send part of a file. So **the launcher and its updates don't belong here**. They need GitHub Releases or Cloudflare R2, which needs a subscription that can cost money when its free amount is used up.

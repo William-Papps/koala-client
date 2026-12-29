@@ -8,7 +8,7 @@
 // Ownership is only ever changed by `grant`, `fulfil` and their opposites, which no request of a
 // player reaches: the administrator's command calls them today, a payment provider's checked
 // webhook can later. Every change is in `log`.
-import { mkdirSync, readdirSync, rmSync } from "node:fs";
+import { mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import type { Content } from "./content.ts";
@@ -338,8 +338,11 @@ export class Cosmetics {
     const folder = join(this.#folder, "backup");
     mkdirSync(folder, { recursive: true });
     const name = join(folder, `koala-${now.toISOString().slice(0, 10)}.db`);
-    rmSync(name, { force: true });
-    this.#db.prepare("VACUUM INTO ?").run(name);
+    // Beside it first: the day's earlier copy goes only when the new one is whole.
+    const half = `${name}.part`;
+    rmSync(half, { force: true });
+    this.#db.prepare("VACUUM INTO ?").run(half);
+    renameSync(half, name);
     const old = readdirSync(folder).filter((f) => /^koala-\d{4}-\d\d-\d\d\.db$/.test(f)).sort().slice(0, -BACKUPS);
     for (const f of old) rmSync(join(folder, f));
     return name;

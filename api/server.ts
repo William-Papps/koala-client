@@ -147,6 +147,7 @@ export function makeServer(cosmetics?: Cosmetics, dev?: Dev) {
       }
     }
     send(res, answer, req.complete);
+    if (dev && req.url !== "/healthz") console.log(req.method, req.url, answer.status, answer.text.length);
   });
   server.requestTimeout = 10_000;
   server.headersTimeout = 5_000;
