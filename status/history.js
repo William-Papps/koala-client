@@ -9,6 +9,7 @@ export function setUp(sql) {
   sql("CREATE TABLE IF NOT EXISTS service (id TEXT PRIMARY KEY, fails INTEGER NOT NULL, since INTEGER, checked INTEGER NOT NULL)");
   sql("CREATE TABLE IF NOT EXISTS day (service TEXT, day TEXT, checks INTEGER NOT NULL, fails INTEGER NOT NULL, PRIMARY KEY (service, day))");
   sql("CREATE TABLE IF NOT EXISTS outage (service TEXT, start INTEGER, end INTEGER, PRIMARY KEY (service, start))");
+  sql("CREATE TABLE IF NOT EXISTS told (service TEXT PRIMARY KEY, down INTEGER NOT NULL)");
 }
 
 /** `results` is `{ website: true, api: false }`. */
@@ -32,4 +33,15 @@ export function read(sql) {
     days: sql("SELECT service, day, checks, fails FROM day"),
     outages: sql("SELECT service, start, end FROM outage ORDER BY start DESC LIMIT 50"),
   };
+}
+
+/** What the Discord channel hasn't heard yet. It stays news until `told`, so a failed message is tried again a minute later. */
+export function news(sql) {
+  const hello = sql("SELECT 1 FROM told WHERE service = 'hello'").length ? [] : [{ id: "hello", down: 1 }];
+  const changed = sql("SELECT s.id, s.fails >= ? AS down FROM service s LEFT JOIN told t ON t.service = s.id WHERE (s.fails >= ?) <> COALESCE(t.down, 0)", FAILS, FAILS);
+  return [...hello, ...changed.map((s) => ({ ...s, ...sql("SELECT start, end FROM outage WHERE service = ? ORDER BY start DESC LIMIT 1", s.id)[0] }))];
+}
+
+export function told(sql, items) {
+  for (const { id, down } of items) sql("INSERT OR REPLACE INTO told VALUES (?, ?)", id, down);
 }

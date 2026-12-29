@@ -6,7 +6,13 @@ Shows whether the website, the player service and the Discord link work. A small
 - If the checks themselves stop for 5 minutes, the page says so and calls nothing "working".
 - It keeps nothing about visitors.
 - What is checked is in `services.js`. A new service is one line there.
-- It tells nobody when something breaks: someone has to look.
+- A Discord channel hears when a service goes down (after two failed checks) and when it is back. If Discord doesn't take a message, it is tried again every minute. If the checks themselves stop, nothing is sent.
+
+## Discord alerts
+
+The channel's webhook address is a secret named `DISCORD_WEBHOOK` in the Worker's settings at Cloudflare (Settings, Variables and Secrets, type **Secret**). Whoever has it can post in the channel, so it never goes in this repository or a chat. Without it, nothing is sent. The first message, "Alerts are on", comes within about two minutes of saving it, once only.
+
+To stop the alerts, delete the secret. If the address leaks, delete the webhook in Discord, make a new one and replace the secret.
 
 ## Changing it
 

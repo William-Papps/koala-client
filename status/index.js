@@ -1,7 +1,8 @@
 import { DurableObject } from "cloudflare:workers";
 import logo from "../website/public/logo.svg";
 import mark from "../website/public/mark.svg";
-import { read, record, setUp } from "./history.js";
+import { send } from "./alerts.js";
+import { news, read, record, setUp, told } from "./history.js";
 import { page } from "./page.js";
 import { SERVICES, check } from "./services.js";
 
@@ -16,6 +17,12 @@ export class History extends DurableObject {
   }
   read() {
     return read(this.sql);
+  }
+  news() {
+    return news(this.sql);
+  }
+  told(items) {
+    told(this.sql, items);
   }
 }
 
@@ -33,7 +40,11 @@ const answer = (body, status, type, seconds) =>
 export default {
   async scheduled(event, env) {
     const found = await Promise.all(SERVICES.map(async (s) => [s.id, await check(s)]));
-    await history(env).record(Object.fromEntries(found), event.scheduledTime);
+    const kept = history(env);
+    await kept.record(Object.fromEntries(found), event.scheduledTime);
+    if (!env.DISCORD_WEBHOOK) return;
+    const items = await kept.news();
+    if (items.length && (await send(env.DISCORD_WEBHOOK.trim(), items))) await kept.told(items);
   },
 
   async fetch(request, env, ctx) {

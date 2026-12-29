@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
-import { read, record, setUp } from "./history.js";
+import { length, message, send } from "./alerts.js";
+import { news, read, record, setUp, told } from "./history.js";
 import { page } from "./page.js";
 import { SERVICES, check } from "./services.js";
 
@@ -62,4 +63,39 @@ test("a check knows right answers from wrong ones", async () => {
   assert.equal(await check(website, async () => { throw new Error("no answer"); }), false);
   assert.equal(await check(discord, say(302, { location: "https://discord.gg/abc" })), true);
   assert.equal(await check(discord, say(302, { location: "https://elsewhere.example/" })), false);
+});
+
+test("Discord hears of each change once, and again only if it failed", () => {
+  const sql = store();
+  record(sql, all(), T);
+  assert.deepEqual(news(sql).map((n) => n.id), ["hello"]);
+  told(sql, news(sql));
+  record(sql, all(false), T + MIN);
+  assert.equal(news(sql).length, 0);
+  record(sql, all(false), T + 2 * MIN);
+  assert.match(message(news(sql)), /Player service is down\*\* since <t:\d+:t>/);
+  record(sql, all(false), T + 3 * MIN);
+  assert.equal(news(sql).length, 1, "not told yet, so still news");
+  told(sql, news(sql));
+  record(sql, all(false), T + 4 * MIN);
+  assert.equal(news(sql).length, 0);
+  record(sql, all(), T + 9 * MIN);
+  assert.match(message(news(sql)), /Player service works again\.\*\* It was down for 8 min/);
+  told(sql, news(sql));
+  assert.equal(news(sql).length, 0);
+  assert.deepEqual([length(90 * MIN), length(1500 * MIN)], ["1 h 30 min", "1 d 1 h"]);
+});
+
+test("an alert goes only to a Discord webhook, and counts only when taken", async () => {
+  const hook = "https://discord.com/api/webhooks/123/abc_D-e";
+  let sent;
+  const say = (status) => async (url, init) => ((sent = { url, ...JSON.parse(init.body) }), new Response(null, { status }));
+  assert.equal(await send(hook, [{ id: "hello", down: 1 }], say(200)), true);
+  assert.equal(sent.url, hook + "?wait=true");
+  assert.deepEqual(sent.allowed_mentions, { parse: [] });
+  assert.equal(await send(hook, [], say(404)), false);
+  assert.equal(await send(hook, [], async () => { throw new Error("no answer"); }), false);
+  sent = null;
+  assert.equal(await send("https://elsewhere.example/api/webhooks/1/a", [], say(200)), false);
+  assert.equal(sent, null);
 });
