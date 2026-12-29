@@ -41,17 +41,18 @@ test("a player is shown while their game speaks, and only them", async () => {
   assert.deepEqual(await playing(now + 2000), []);
 });
 
-test("a sign-in id is k and 40 hex digits, and Mojang is asked for exactly that", async () => {
+test("a sign-in id is c0a1ac0de and 31 hex digits, and Mojang is asked for exactly that", async () => {
   const now = Date.now();
   const { server_id } = await start(now).json();
-  assert.match(server_id, /^k[0-9a-f]{40}$/);
+  assert.match(server_id, /^c0a1ac0de[0-9a-f]{31}$/);
+  assert.notEqual(server_id, (await start(now).json()).server_id);
   const asked: string[] = [];
   globalThis.fetch = async (url) => {
     asked.push(new URL(String(url)).searchParams.get("serverId") ?? "");
     return Response.json({ id: ALEX, name: "Alex" });
   };
-  const hex = server_id.slice(1);
-  for (const bad of [hex, `-${hex}`, `K${hex}`, `k${hex}0`, `k${hex.slice(1)}`, `k${hex.slice(1)}g`, `${server_id}\n`, "", 7]) {
+  const short = server_id.slice(0, -1);
+  for (const bad of [short, `-${short}`, `4${server_id.slice(1)}`, `k${server_id}`, server_id.toUpperCase(), `${server_id}0`, `${short}g`, `${server_id}\n`, "", 7]) {
     assert.equal((await finish(post({ server_id: bad, name: "Alex" }), now)).status, 400);
   }
   assert.deepEqual(asked, []);
@@ -72,7 +73,7 @@ test("nobody can speak for another account", async () => {
   mojang(null);
   assert.equal((await finish(post({ server_id, name: "Alex" }), now)).status, 401);
   mojang(ALEX);
-  assert.equal((await finish(post({ server_id: `k${"0".repeat(40)}`, name: "Alex" }), now)).status, 401);
+  assert.equal((await finish(post({ server_id: `c0a1ac0de${"0".repeat(31)}`, name: "Alex" }), now)).status, 401);
   assert.equal((await finish(post({ server_id, name: "Alex" }), now + 120_000)).status, 401);
   assert.equal((await finish(post({ server_id, name: "Alex&serverId=x" }), now)).status, 400);
 });

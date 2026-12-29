@@ -15,7 +15,7 @@ after(() => server.close());
 const post = (path: string, body: string) => fetch(base + path, { method: "POST", body });
 
 test("it answers each part of the service", async () => {
-  assert.match((await (await post("/v1/auth/start", "")).json()).server_id, /^k[0-9a-f]{40}$/);
+  assert.match((await (await post("/v1/auth/start", "")).json()).server_id, /^c0a1ac0de[0-9a-f]{31}$/);
   assert.equal((await post("/v1/auth/finish", "{}")).status, 400);
   assert.equal((await post("/v1/presence", '{"listed":true}')).status, 401);
   assert.deepEqual((await (await post("/v1/worn", `{"players":["${"a".repeat(32)}"]}`)).json()).horizon, []);

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Runs on the VM: install <archive> | rollback | status
+# Runs on the VM: install <archive> | rollback | status | admin <command>
 set -eu
 BASE=/srv/koala-api
 current() { basename "$(readlink "$BASE/app" 2>/dev/null || true)"; }
@@ -47,5 +47,11 @@ case "${1:-}" in
     free -m | sed -n 1,2p; df -h / | tail -1
     sudo journalctl -u koala-api -u koala-tunnel -n 15 --no-pager
     ;;
-  *) echo "install <archive> | rollback | status" >&2; exit 1 ;;
+  admin)
+    # As the service's own user, so its files stay its own (api/admin.ts says which commands there are).
+    shift
+    exec sudo systemd-run -q --pipe --wait --collect -p DynamicUser=yes -p User=koala-api -p StateDirectory=koala-api \
+      -p EnvironmentFile=/etc/koala-api.env -E KOALA_API_DATA=/var/lib/koala-api /usr/bin/node "$BASE/app/api/admin.ts" "$@"
+    ;;
+  *) echo "install <archive> | rollback | status | admin <command>" >&2; exit 1 ;;
 esac

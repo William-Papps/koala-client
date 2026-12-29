@@ -24,11 +24,11 @@ if ($Rollback) { Invoke-Vm 'sh /srv/koala-api/app/api/deploy/release.sh rollback
 
 Push-Location $root
 try {
-    & node --test api/server.test.ts website/tests/presence.test.ts
+    & node --test api/server.test.ts api/cosmetics.test.ts website/tests/presence.test.ts
     if ($LASTEXITCODE) { throw 'Tests failed. Nothing was sent.' }
     $name = '{0}-{1}' -f (Get-Date).ToUniversalTime().ToString('yyyyMMdd-HHmmss'), (& git rev-parse --short HEAD)
     $archive = Join-Path $env:TEMP "$name.tar.gz"
-    & (Join-Path $env:SystemRoot 'System32\tar.exe') -czf $archive api/package.json api/server.ts website/lib/presence.ts api/deploy/koala-api.service api/deploy/koala-tunnel.service api/deploy/release.sh
+    & (Join-Path $env:SystemRoot 'System32\tar.exe') -czf $archive api/package.json api/server.ts api/content.ts api/cosmetics.ts api/admin.ts website/lib/presence.ts api/deploy/koala-api.service api/deploy/koala-tunnel.service api/deploy/release.sh
     if ($LASTEXITCODE) { throw 'Could not pack the release.' }
     Send-Vm (Join-Path $PSScriptRoot 'release.sh') '/srv/koala-api/release.sh'
     Send-Vm $archive "/srv/koala-api/releases/$name.tar.gz"
