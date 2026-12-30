@@ -1,5 +1,6 @@
 // Run with: node --test api/koala-admin.test.ts
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
 import { ALEX, BUDDY, HATS, KEY, SOLD, STEVE, folder, release, service } from "./fixtures.ts";
@@ -112,4 +113,14 @@ test("a reviewed list of beta players is taken whole or not at all, and twice is
   assert.match((await s.run("beta revoke Steve", WHY)).text, /May not/);
   assert.deepEqual([s.ownership.owned(ALEX), s.shop.rewards.state("beta", STEVE)], [[], "taken back"]);
   assert.match((await s.run("beta list")).text, /Alex +waiting {2}a test/);
+});
+
+test("for a program, the tool writes its answer and nothing else", async () => {
+  const s = await set("admin-json");
+  const tool = (...a: string[]) => spawnSync(process.execPath, ["--disable-warning=ExperimentalWarning", join(import.meta.dirname, "koala-admin.ts"), "--env", "development", "--json", "--yes", ...a], { env: { ...process.env, ...s.env }, encoding: "utf8" });
+  const given = JSON.parse(tool("leaves", "grant", "Alex", "500", ...WHY).stdout);
+  assert.deepEqual([given.environment, given.uuid, given.balance, s.wallet.balance(ALEX)], ["development", ALEX, 500, 500]);
+  const wrong = tool("leaves", "remove", "Alex", "501", ...WHY);
+  assert.notEqual(wrong.status, 0);
+  assert.equal(s.wallet.balance(ALEX), 500);
 });

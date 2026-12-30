@@ -117,6 +117,7 @@ export async function koalaAdmin(list: string[], env: NodeJS.ProcessEnv, input =
   try {
     db = new Database(place, environment);
     const content = new Content(KOALA_CONTENT, KOALA_CONTENT_KEY, KOALA_CONTENT_CHANNEL);
+    content.quiet = true;
     await content.look();
     const cosmetics = new Cosmetics(content, db);
     const shop = new Shop(db, cosmetics, new Names(environment === "development" ? KOALA_DEV_PLAYERS?.split(",") : []));

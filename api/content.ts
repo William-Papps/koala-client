@@ -47,6 +47,8 @@ export class Content {
   products = new Map<string, Product>();
   /** The catalogue as it was released. */
   catalogue: Buffer | null = null;
+  /** For a tool whose answer a program reads. */
+  quiet = false;
   problem: string | null = null;
   onChange = () => {};
   #flags: Record<string, boolean> = {};
@@ -146,7 +148,7 @@ export class Content {
     this.catalogue = catalogue ?? null;
     this.#flags = flags ?? {};
     this.revision = list.revision;
-    console.log(`content: list ${list.revision}, ${this.cosmetics.size} cosmetics`);
+    if (!this.quiet) console.log(`content: list ${list.revision}, ${this.cosmetics.size} cosmetics`);
     this.onChange();
   }
 
