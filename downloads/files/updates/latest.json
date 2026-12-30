@@ -2,27 +2,34 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 4,
-  "version": "0.1.0-beta.2",
+  "build": 5,
+  "version": "0.1.0-beta.3",
   "notes": [
-    "Fullbright now works on every server. Some servers ban it, so check their rules first."
+    "Signing in works again when Windows Credential Manager is full (Windows error 8)."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
-      "size": 79005184,
-      "sha256": "e00821dfd046f84a3f5f52aa322b35081fb928259379be3f89d9b3497e5fa65d",
+      "size": 78995456,
+      "sha256": "e9e75936392c9161c48a77b1c5233dc2113d07921e92d905876dd9286c077640",
       "whole": {
-        "sha256": "6d411255365eddef2a112740561f32a301d6608802c282e8d6418fafcba73eb0",
-        "size": 31482718
+        "sha256": "d2921614214516c8e72054544ef2108d8dad64d437ab883e860a6f16b725ef49",
+        "size": 31496788
       },
       "patches": [
         {
+          "from": "e00821dfd046f84a3f5f52aa322b35081fb928259379be3f89d9b3497e5fa65d",
+          "object": {
+            "sha256": "31e1c2ab3a8480d918c1ef6590599a1d553aff4332907c93cae9ac0f4fcc3fc9",
+            "size": 2736379
+          }
+        },
+        {
           "from": "8b177f58df99e6695dd662506dae99e748b50fa2dbbdc6eff766a6cee0b8ef4e",
           "object": {
-            "sha256": "195f166ffbb9b36d7feb0dde1967a5a8e2f5ee2ad6de15c8796db4df785eec3a",
-            "size": 76922
+            "sha256": "609a7579bd880d392be255808beefb4c62a62c00828c73fcfe339f25428552d7",
+            "size": 2736380
           }
         }
       ]
@@ -30,18 +37,25 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 110859862,
-      "sha256": "b6b5cd5afea65ec07ebe2df9611a353ec70e3a043c8793d7fe225980e2733603",
+      "size": 110864622,
+      "sha256": "b3a5dce67bc2ddb9eb4414d443d755144ca56240b46e0898a923e9e2d66ed057",
       "whole": {
-        "sha256": "602acb5ed4c69e1459375a5ea87202b19513963aecf846e7ce0acf4c227eeff4",
-        "size": 47419274
+        "sha256": "5fc733f2dffd899ccb66fee2e966301f81ae53c38dc2529d782486772169543a",
+        "size": 47420410
       },
       "patches": [
         {
+          "from": "b6b5cd5afea65ec07ebe2df9611a353ec70e3a043c8793d7fe225980e2733603",
+          "object": {
+            "sha256": "99fbcb48c8b00838c16d63ae7a88a5e1256a7834729f98d0b6021423862774b6",
+            "size": 1748658
+          }
+        },
+        {
           "from": "319132bd2bc1b30bac9f35ba6afcb512dc1ea04251e78e98ccfb31f9c2f0c776",
           "object": {
-            "sha256": "015cf3dfd79d5db6e34c9082e9e1ddf69cbd5e6ba4f7fde0ef3bf4d2656a475c",
-            "size": 2015767
+            "sha256": "d36b3e92f4535f9103f9a58b6067cd7d52ff96ee5db41fa95a8e67862ff02c49",
+            "size": 2241059
           }
         }
       ]

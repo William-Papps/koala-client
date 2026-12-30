@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0-beta.2",
-  "tag": "v0.1.0-beta.2",
-  "build": 4,
+  "version": "0.1.0-beta.3",
+  "tag": "v0.1.0-beta.3",
+  "build": 5,
   "date": "2026-12-30",
-  "setup": "Koala-Client-Setup-0.1.0-beta.2.exe",
+  "setup": "Koala-Client-Setup-0.1.0-beta.3.exe",
   "files": {
     "Koala-Client-Setup-0.1.0-beta.1.exe": {
       "tag": "v0.1.0-beta.1",
@@ -54,6 +54,41 @@
       "tag": "v0.1.0-beta.2",
       "size": 2015767,
       "sha256": "015cf3dfd79d5db6e34c9082e9e1ddf69cbd5e6ba4f7fde0ef3bf4d2656a475c"
+    },
+    "Koala-Client-Setup-0.1.0-beta.3.exe": {
+      "tag": "v0.1.0-beta.3",
+      "size": 58894405,
+      "sha256": "75a27b77f73506b30034fcb18e8a9f1aad90316658bf89ec48efd52f218f8ad9"
+    },
+    "updates/objects/d2921614214516c8e72054544ef2108d8dad64d437ab883e860a6f16b725ef49": {
+      "tag": "v0.1.0-beta.3",
+      "size": 31496788,
+      "sha256": "d2921614214516c8e72054544ef2108d8dad64d437ab883e860a6f16b725ef49"
+    },
+    "updates/objects/31e1c2ab3a8480d918c1ef6590599a1d553aff4332907c93cae9ac0f4fcc3fc9": {
+      "tag": "v0.1.0-beta.3",
+      "size": 2736379,
+      "sha256": "31e1c2ab3a8480d918c1ef6590599a1d553aff4332907c93cae9ac0f4fcc3fc9"
+    },
+    "updates/objects/609a7579bd880d392be255808beefb4c62a62c00828c73fcfe339f25428552d7": {
+      "tag": "v0.1.0-beta.3",
+      "size": 2736380,
+      "sha256": "609a7579bd880d392be255808beefb4c62a62c00828c73fcfe339f25428552d7"
+    },
+    "updates/objects/5fc733f2dffd899ccb66fee2e966301f81ae53c38dc2529d782486772169543a": {
+      "tag": "v0.1.0-beta.3",
+      "size": 47420410,
+      "sha256": "5fc733f2dffd899ccb66fee2e966301f81ae53c38dc2529d782486772169543a"
+    },
+    "updates/objects/99fbcb48c8b00838c16d63ae7a88a5e1256a7834729f98d0b6021423862774b6": {
+      "tag": "v0.1.0-beta.3",
+      "size": 1748658,
+      "sha256": "99fbcb48c8b00838c16d63ae7a88a5e1256a7834729f98d0b6021423862774b6"
+    },
+    "updates/objects/d36b3e92f4535f9103f9a58b6067cd7d52ff96ee5db41fa95a8e67862ff02c49": {
+      "tag": "v0.1.0-beta.3",
+      "size": 2241059,
+      "sha256": "d36b3e92f4535f9103f9a58b6067cd7d52ff96ee5db41fa95a8e67862ff02c49"
     }
   }
 }
