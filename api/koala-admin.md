@@ -37,7 +37,7 @@ One for each Minecraft account and one for each Discord account, for good. The s
 The same in PowerShell:
 
 ```powershell
-.\api\koala-admin.cmd --env production beta award NAME --discord 123456789012345678 --ticket claim-0012 --code KOALA-XXXX-XXXX
+.\api\koala-admin.cmd --env production beta award NAME --discord 123456789012345678 --ticket ticket-0012-buddy --code KOALA-XXXX-XXXX
 ```
 
 ```powershell

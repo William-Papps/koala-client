@@ -3,8 +3,11 @@
     "group": "Start here",
     "pages": [
       "index",
+      "install",
+      "cosmetics",
       "settings",
-      "servers"
+      "servers",
+      "known-issues"
     ]
   },
   {

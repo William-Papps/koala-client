@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties } from "react";
-import { MC_VERSION } from "@/components/site";
+import { DISCORD_URL, MC_VERSION } from "@/components/site";
 import { ThemePicker } from "@/components/theme-picker";
+import { installer } from "@/lib/release";
 
 const delay = (ms: number) => ({ "--delay": `${ms}ms` }) as CSSProperties;
 
@@ -25,6 +26,7 @@ const FEATURES = [
 ];
 
 export default function Home() {
+  const setup = installer();
   return (
     <main>
       <section className="relative isolate overflow-hidden">
@@ -45,15 +47,15 @@ export default function Home() {
             A Minecraft: Java Edition client written in Rust. Your HUD, zoom and themes are already inside.
           </p>
           <div className="rise mt-9 flex flex-wrap items-center gap-3" style={delay(160)}>
-            <Link href="/#features" className="inline-flex h-12 items-center rounded-xl bg-sakura px-6 font-medium text-background transition-colors hover:bg-[#f9c2da]">
-              See what&apos;s inside
+            <Link href={setup ? "/download" : "/#features"} className="inline-flex h-12 items-center rounded-xl bg-sakura px-6 font-medium text-background transition-colors hover:bg-[#f9c2da]">
+              {setup ? "Download the beta" : "See what's inside"}
             </Link>
             <Link href="/docs" className="inline-flex h-12 items-center rounded-xl bg-plum-lit px-6 font-medium transition-colors hover:bg-line">
               Read the guide
             </Link>
           </div>
           <p className="rise mt-6 text-sm text-muted" style={delay(240)}>
-            For Minecraft {MC_VERSION}. Still being tested, so there&apos;s no download yet.
+            {setup ? `${setup.name} for Windows 11 and Minecraft ${MC_VERSION}. Early, free, and not finished.` : `For Minecraft ${MC_VERSION}. Still being tested, so there's no download yet.`}
           </p>
         </div>
       </section>
@@ -80,7 +82,34 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="themes" className="scroll-mt-16">
+      {setup && (
+        <section id="koala-buddy" className="scroll-mt-16">
+          <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-20 md:grid-cols-2 lg:gap-16 lg:px-10 lg:py-28">
+            <Image src="/media/koala-buddy.webp" alt="Koala Buddy: a baby koala with a leaf on its head, waving from a player's shoulder" width={1000} height={1000} unoptimized className="h-auto w-full rounded-3xl" />
+            <div>
+              <h2 className="text-[clamp(2rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">Beta players get a Koala Buddy</h2>
+              <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-white/75">
+                A baby koala that rides on your back, looks over your shoulder, waves now and then and falls asleep when you stand still. Other Koala Client players see it too. It only looks nice: it changes nothing about how you play.
+              </p>
+              <ol className="mt-6 max-w-[46ch] space-y-3 text-white/85">
+                <li>1. Install the beta and sign in.</li>
+                <li>2. Copy your claim code from the launcher&apos;s Wardrobe.</li>
+                <li>
+                  3. Press <strong className="font-medium">Claim Koala Buddy</strong> in #beta-rewards on Discord.
+                </li>
+              </ol>
+              <a href={DISCORD_URL} className="mt-8 inline-flex h-12 items-center rounded-xl bg-plum-lit px-6 font-medium transition-colors hover:bg-line">
+                Join the Discord
+              </a>
+              <p className="mt-5 max-w-[52ch] text-sm leading-relaxed text-muted">
+                The first testers can claim theirs now. The claim channel opens for everyone once they have confirmed that the beta installs well. Free during the beta, one for each Minecraft account and each Discord account, handed out by a person, so it can take a while. It stays yours after a reinstall. It will be sold in the store later; only getting it free is limited to the beta.
+              </p>
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section id="themes" className="scroll-mt-16 border-t border-line">
         <div className="mx-auto w-full max-w-6xl px-6 py-20 lg:px-10 lg:py-28">
           <h2 className="text-[clamp(2rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em]">Pick your koala</h2>
           <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-white/75">Six themes change the menus, the buttons and the HUD together.</p>
@@ -93,7 +122,7 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-semibold tracking-[-0.02em]">How fast is it?</h2>
             <p className="mt-3 max-w-[48ch] leading-relaxed text-white/75">
-              We don&apos;t know yet. FPS and memory numbers will go here once they&apos;ve been measured on a real PC, next to Minecraft with Sodium.
+              Smooth frames are what we work on most, but we&apos;ve measured it on one PC only, and yours will be different. That&apos;s why there are no big numbers here. Try it, and tell us how it runs on your hardware.
             </p>
           </div>
           <div>

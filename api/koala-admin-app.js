@@ -161,7 +161,7 @@ function award(p, title) {
     return [input, h("label", label, input)];
   };
   const [discord, l1] = field("Discord user ID", { placeholder: "17 to 20 digits", maxLength: 20, inputMode: "numeric" });
-  const [ticket, l2] = field("Ticket", { placeholder: "claim-0012", maxLength: 80 });
+  const [ticket, l2] = field("Ticket", { placeholder: "ticket-0012-buddy", maxLength: 80 });
   const [code, l3] = field("Claim code from their launcher", { placeholder: "KOALA-XXXX-XXXX", maxLength: 20 });
   return h("div.card", h("h3", "Free Koala Buddy for beta players"), before,
     h("form", { onsubmit: (e) => {

@@ -4,7 +4,15 @@ Koala Client is a Minecraft: Java Edition 26.3 client written in Rust. It draws 
 
 ## What works today
 
-The program is still being tested, so there is no download yet. This guide will gain an install page when there is one.
+It is in beta: early, free and not finished. [Download it here](/download).
+
+- Singleplayer worlds, and servers that accept Minecraft 26.3 and allow the client
+- A HUD you arrange yourself, a zoom, a crosshair editor and six themes
+- Your own resource packs
+- Several accounts, and switching between them without closing the game
+- Cosmetics that other Koala Client players can see: [Koala Buddy](/docs/cosmetics) is the first
+
+What doesn't work, or was never tried, is in the [known issues](/docs/known-issues).
 
 ## What it doesn't do
 
@@ -15,4 +23,4 @@ The program is still being tested, so there is no download yet. This guide will 
 ## What you need
 
 - Your own copy of Minecraft: Java Edition. The client contains no game files.
-- A 64-bit Windows 11 PC.
+- A 64-bit Windows 11 PC. That is all it has been tested on.
