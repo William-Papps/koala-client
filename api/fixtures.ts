@@ -33,6 +33,8 @@ export const HATS: Item[] = [
 
 /** What the store's tests sell, and the hats. */
 export const BUDDY: Item = { id: "koala_buddy", slot: "shoulder", text: JSON.stringify({ id: "koala_buddy", slot: "shoulder", parts: [{}] }) };
+/** Its other shoulder's. */
+export const LEFT: Item = { id: "koala_buddy_left", slot: "shoulder", text: JSON.stringify({ id: "koala_buddy_left", slot: "shoulder", parts: [{}] }) };
 export const SOLD = { id: "koala_buddy", kind: "cosmetic", name: "Koala Buddy", category: "shoulder_pets", cosmetics: ["koala_buddy"], state: "available", price: { LEAVES: 1000 } as Record<string, number>, giftable: true };
 
 /** Releases `items` as list `revision` in folder `name`, as `koala content release` does. */

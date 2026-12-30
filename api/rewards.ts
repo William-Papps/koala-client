@@ -5,6 +5,7 @@ import type { Content } from "./content.ts";
 import type { Database } from "./database.ts";
 import { type Ownership, Refused } from "./ownership.ts";
 
+/** `cosmetic` is what it is known by; who takes it gets everything that the product of that name has (one for each shoulder, say). */
 export const REWARDS: Record<string, { cosmetic: string; name: string }> = {
   beta: { cosmetic: "koala_buddy", name: "Beta reward" },
 };
@@ -68,14 +69,15 @@ export class Rewards {
   async claim(reward: unknown, uuid: string): Promise<State> {
     if (typeof reward !== "string" || !Object.hasOwn(REWARDS, reward)) throw new Refused(404, "no such reward");
     const { cosmetic } = REWARDS[reward];
-    const ready = await this.#content.ready(cosmetic);
+    const all = [...new Set([cosmetic, ...(this.#content.products.get(cosmetic)?.cosmetics ?? [])])];
+    const ready = (await Promise.all(all.map((c) => this.#content.ready(c)))).every(Boolean);
     return this.#db.whole(() => {
       const state = this.state(reward, uuid);
       if (state === "delivered" || state === "owned") return state;
       if (state !== "waiting") throw new Refused(403, "this account can't have it", "not_eligible");
       if (!ready) throw new Refused(409, "it isn't there now", "unavailable");
-      const outcome = this.#ownership.owns(uuid, cosmetic) ? "owned" : "delivered";
-      this.#ownership.grant(uuid, cosmetic, "reward", undefined, reward);
+      const outcome = all.every((c) => this.#ownership.owns(uuid, c)) ? "owned" : "delivered";
+      for (const c of all) this.#ownership.grant(uuid, c, "reward", undefined, reward);
       this.#db.run("UPDATE rewards SET claimed = ?, outcome = ? WHERE reward = ? AND uuid = ?", Date.now(), outcome, reward, uuid);
       return outcome;
     });

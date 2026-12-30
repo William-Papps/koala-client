@@ -8,12 +8,12 @@ import { test } from "node:test";
 import { finish, onSignIn, start } from "../website/lib/presence.ts";
 import { backUp, check, restore } from "./backup.ts";
 import { Database, FILE, MOST } from "./database.ts";
-import { ALEX, BUDDY, HATS, SOLD, STEVE, folder, release, service } from "./fixtures.ts";
+import { ALEX, BUDDY, LEFT, HATS, SOLD, STEVE, folder, release, service } from "./fixtures.ts";
 import { Names, skinOf } from "./names.ts";
 import { priceOf } from "./shop.ts";
 import { Wallet } from "./wallet.ts";
 
-const ITEMS = [...HATS, BUDDY];
+const ITEMS = [...HATS, BUDDY, LEFT];
 type Product = Omit<typeof SOLD, "price"> & Record<string, unknown>;
 
 /** A service that sells Koala Buddy, and Alex with 100,000 Leaves. */
@@ -364,6 +364,25 @@ test("the beta reward is one for each account, and leaves what was bought alone"
   // Taken by an administrator, it can't be claimed again.
   assert.equal(s.ownership.revoke(STEVE, "koala_buddy"), true);
   assert.deepEqual([(await claim(s.steve)).body.me.owned, rewards.allow("beta", STEVE, "admin", "again")], [[], false]);
+  s.right();
+});
+
+test("a product of two parts is bought, given and rewarded whole", async () => {
+  const s = await shop("parts", null, { cosmetics: ["koala_buddy", "koala_buddy_left"] });
+  const both = ["koala_buddy", "koala_buddy_left"];
+  const bought = await s.order(s.alex, ALEX);
+  assert.deepEqual([bought.body.me.owned, bought.body.me.leaves], [both, 99_000]);
+  // One is worn at a time.
+  for (const item of both) assert.deepEqual((await s.ask("PUT", "/v1/equipped", { slot: "shoulder", item }, s.alex)).body.equipped, { shoulder: item });
+  // Who has one part still gets the other from the reward.
+  s.ownership.grant(STEVE, "koala_buddy", "admin", "Steve");
+  s.shop.rewards.allow("beta", STEVE, "admin", "tester");
+  const { body } = await s.ask("POST", "/v1/rewards/claim", { reward: "beta" }, s.steve);
+  assert.deepEqual([body.reward, body.me.owned], ["delivered", both]);
+  const gift = await s.find(s.alex, "Steve");
+  assert.deepEqual([gift.body.code, s.wallet.balance(ALEX)], ["cannot_receive", 99_000]);
+  s.shop.reverse(bought.body.order.id, "admin", "asked for");
+  assert.deepEqual([s.ownership.owned(ALEX), s.wallet.balance(ALEX)], [[], 100_000]);
   s.right();
 });
 
