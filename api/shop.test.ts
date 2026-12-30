@@ -406,8 +406,8 @@ test("data of before there were Leaves comes along, with a copy of how it was", 
   s.stop();
   // As the program before this one left it.
   const old = new DatabaseSync(join(made, FILE));
-  for (const { name } of old.prepare("SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name IN ('ledger', 'wallets', 'about', 'log')").all()) old.exec(`DROP TRIGGER ${name}`);
-  for (const table of ["notices", "rewards", "offers", "ledger", "wallets", "about"]) old.exec(`DROP TABLE ${table}`);
+  for (const { name } of old.prepare("SELECT name FROM sqlite_schema WHERE type = 'trigger' AND tbl_name IN ('ledger', 'wallets', 'about', 'log', 'claims')").all()) old.exec(`DROP TRIGGER ${name}`);
+  for (const table of ["claims", "notices", "rewards", "offers", "ledger", "wallets", "about"]) old.exec(`DROP TABLE ${table}`);
   old.exec("PRAGMA user_version = 1");
   old.close();
   assert.equal(check(join(made, FILE)).owned, 1);
@@ -418,7 +418,7 @@ test("data of before there were Leaves comes along, with a copy of how it was", 
   const db = new Database(made, "production");
   assert.deepEqual([db.environment, db.all("SELECT uuid, cosmetic FROM equipped").length, new Wallet(db).balance(ALEX)], ["production", 1, 0]);
   db.close();
-  assert.equal(check(join(made, "before-form-2.db")).owned, 1);
+  assert.equal(check(join(made, "before-form-3.db")).owned, 1);
   // An old copy put back comes along as well.
   const back = join(folder, "form-1-back");
   mkdirSync(back);

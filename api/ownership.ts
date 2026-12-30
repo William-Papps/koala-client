@@ -78,6 +78,11 @@ export class Ownership {
     });
   }
 
+  /** Takes back one reward and nothing else. For rewards.ts. */
+  takeReward(uuid: string, cosmetic: string, reward: string): boolean {
+    return this.#take(uuid, cosmetic, "reward", reward);
+  }
+
   /** Why `uuid` owns `cosmetic`. */
   reasons(uuid: string, cosmetic: string) {
     return this.#db.all("SELECT source, ref, at FROM reasons WHERE uuid = ? AND cosmetic = ? ORDER BY at", uuid, cosmetic);

@@ -19,7 +19,7 @@ import { createInterface } from "node:readline/promises";
 import { DatabaseSync } from "node:sqlite";
 import { Content } from "./content.ts";
 import { Cosmetics } from "./cosmetics.ts";
-import { Database, ENVIRONMENTS, type Environment, FILE } from "./database.ts";
+import { Database, ENVIRONMENTS, type Environment, FILE, type Row } from "./database.ts";
 import { NAME, Names } from "./names.ts";
 import { Refused } from "./ownership.ts";
 import { REWARDS } from "./rewards.ts";
@@ -37,6 +37,7 @@ Look:
   transaction <id>                   one of them, with its order
   store list                         what is for sale
   beta list                          who may have the beta reward, and who took it
+  beta check <player or Discord id>  whether they had it, when, from whom and for which ticket
   audit                              what administrators did lately
   reconcile                          checks that every balance, order and cosmetic adds up
 
@@ -45,9 +46,12 @@ Change (each needs --reason "why"):
   leaves remove <player> <amount>
   cosmetic grant <player> <item>     a product's name gives all of its parts
   cosmetic revoke <player> <item>    a grant or reward; for a purchase, reverse its transaction
-  beta grant <player>
+  beta award <player> --discord <user id> --ticket <name> --code <claim code>
+                                     gives Koala Buddy now, once for each Minecraft and Discord account
+  beta undo <player>                 takes a mistaken award back; both accounts may have it again
+  beta grant <player>                they may take it themselves (test data only)
   beta revoke <player>               while they haven't taken it
-  beta import <file>                 one player a line; # starts a remark
+  beta import <file>                 one player a line; # starts a remark (test data only)
   store enable <item>
   store disable <item>
   reverse <transaction>              gives Leaves back or takes a grant back, once
@@ -59,10 +63,10 @@ Change (each needs --reason "why"):
   --again     the same grant once more within ten minutes, on purpose
   --key NAME  a name for this change: with the same one it happens once`;
 
-const LOOKS = ["player list", "player inspect", "leaves balance", "inventory", "transactions", "transaction", "store list", "beta list", "audit", "reconcile"];
-const CHANGES = ["leaves grant", "leaves remove", "cosmetic grant", "cosmetic revoke", "beta grant", "beta revoke", "beta import", "store enable", "store disable", "reverse"];
+const LOOKS = ["player list", "player inspect", "leaves balance", "inventory", "transactions", "transaction", "store list", "beta list", "beta check", "audit", "reconcile"];
+const CHANGES = ["leaves grant", "leaves remove", "cosmetic grant", "cosmetic revoke", "beta award", "beta undo", "beta grant", "beta revoke", "beta import", "store enable", "store disable", "reverse"];
 const FLAGS = ["dry-run", "yes", "json", "again"];
-const VALUES = ["env", "reason", "key", "expect", "operator"];
+const VALUES = ["env", "reason", "key", "expect", "operator", "discord", "ticket", "code"];
 const TWICE_MS = 10 * 60_000;
 
 type Asked = { command: string; args: string[]; flags: Set<string>; values: Record<string, string> };
@@ -104,6 +108,8 @@ export async function koalaAdmin(list: string[], env: NodeJS.ProcessEnv, input =
   if (!/^[\w.@ -]{1,60}$/.test(operator)) throw new Wrong("Who are you? --operator");
   const changes = CHANGES.includes(asked.command);
   if (environment === "production" && !(KOALA_ADMINS ?? "").split(",").includes(operator)) throw new Wrong(`${operator} is no administrator of the production data (KOALA_ADMINS).`);
+  if (environment === "production" && ["beta grant", "beta import"].includes(asked.command)) throw new Wrong('Real players get it for a Discord ticket: "beta award".');
+  if (asked.command === "beta award") values.reason ??= `ticket ${values.ticket}`;
   if (changes && (values.reason ?? "").trim().length < 3) throw new Wrong('A change needs a reason: --reason "why".');
 
   const dry = flags.has("dry-run");
@@ -256,10 +262,45 @@ class Tool {
           : done ? "May not take the beta reward any more" : state === "delivered" || state === "owned" ? `They took it already. "cosmetic revoke" takes ${item} back` : "They weren't allowed it";
         return this.said(p, done, says, { reward: "beta", state });
       }
+      case "beta award": {
+        const { discord, ticket, code } = this.asked.values;
+        if (!discord || !ticket || !code) throw new Wrong("It needs --discord (the user ID), --ticket (the ticket's name) and --code (from the player's launcher).");
+        const p = await this.player();
+        const id = REWARDS.beta.cosmetic;
+        const had = this.cosmetics.ownership.owned(p.uuid);
+        const done = await this.shop.rewards.award("beta", { uuid: p.uuid, name: p.name ?? undefined, discord, ticket, code }, this.who);
+        const parts = this.parts(id);
+        // Read again from the data: this is the confirmation, not a hope.
+        const owns = parts.every((part) => this.cosmetics.ownership.owns(p.uuid, part));
+        if (!owns) throw new Wrong(`${this.is(p)}\nThe award is written down, but they don't own all of ${id}. Look at "inventory".`);
+        if (done && !parts.every((part) => had.includes(part))) this.shop.notify(p.uuid, "grant", id);
+        const claim = this.shop.rewards.claimed("beta", "uuid", p.uuid);
+        return this.said(p, done, `${done ? "Given" : "Given before, nothing to do"}: ${id}. Owned now: ${parts.join(", ")}. Discord user ${discord}, ticket ${claim?.ticket}, ${when(claim?.at)} UTC`, { cosmetic: id, claim });
+      }
+      case "beta undo": {
+        const p = await this.player();
+        const id = REWARDS.beta.cosmetic;
+        const done = this.shop.rewards.unaward("beta", p.uuid, this.who, this.reason);
+        const stays = this.parts(id).some((part) => this.cosmetics.ownership.owns(p.uuid, part));
+        return this.said(p, done, done ? `Taken back: the beta reward${stays ? `. They keep ${id}, which they own for another reason too` : ""}. Both accounts may have it again` : "They have no award to take back", { cosmetic: id });
+      }
+      case "beta check": {
+        const said = this.asked.args[0] ?? "";
+        const byDiscord = /^\d{17,20}$/.test(said);
+        const p = byDiscord ? null : await this.player();
+        const claims = this.shop.rewards.claims("beta").filter((c) => (p ? c.uuid === p.uuid : c.discord === said));
+        const state = p ? this.shop.rewards.state("beta", p.uuid) : claims.some((c) => !c.undone) ? "delivered" : "none";
+        const free = state !== "delivered" && state !== "owned";
+        return {
+          text: [p ? this.is(p) : `Discord user ${said}`, free ? "Has not had the beta reward." : "HAD the beta reward already.", ...claims.map(claimed)].join("\n"),
+          data: { ...p, state, claims },
+        };
+      }
       case "beta import": return this.import();
       case "beta list": {
         const list = this.db.all("SELECT r.uuid, p.name, r.eligible, r.outcome, r.who, r.reason, r.at FROM rewards r JOIN players p USING (uuid) WHERE reward = 'beta' ORDER BY r.at");
-        return { text: list.map((r) => `  ${r.uuid}  ${String(r.name ?? "?").padEnd(16)}  ${r.outcome ?? (r.eligible ? "waiting" : "taken back")}  ${r.reason}`).join("\n") || "Nobody yet.", data: { players: list } };
+        const claims = this.shop.rewards.claims("beta");
+        return { text: [...list.map((r) => `  ${r.uuid}  ${String(r.name ?? "?").padEnd(16)}  ${r.outcome ?? (r.eligible ? "waiting" : "taken back")}  ${r.reason}`), ...(claims.length ? ["Awards:", ...claims.map(claimed)] : [])].join("\n") || "Nobody yet.", data: { players: list, claims } };
       }
       case "store list": {
         const offers = this.shop.offers();
@@ -389,6 +430,8 @@ class Tool {
 
 const row = (l: Line) => `  ${when(l.at)}  ${`${l.delta > 0 ? "+" : ""}${l.delta.toLocaleString("en-US")}`.padStart(12)}  ${l.balance.toLocaleString("en-US").padStart(12)} left  ${l.kind.padEnd(9)}  ${l.id}  ${l.reason}`;
 
+const claimed = (c: Row) => `  ${when(c.at)}  ${c.name ?? "?"} (${c.uuid})  Discord ${c.discord}  ticket ${c.ticket}  by ${c.who}${c.undone ? `  UNDONE ${when(c.undone)} by ${c.undone_who}: ${c.undone_reason}` : ""}`;
+
 // ----- At the keyboard -----
 
 const read = (file: string) => Object.fromEntries((existsSync(file) ? readFileSync(file, "utf8") : "").split(/\r?\n/).map((l) => /^\s*(\w+)\s*=\s*(.*?)\s*$/.exec(l)).filter((m) => m !== null).map((m) => [m[1], m[2]]));
@@ -443,7 +486,7 @@ async function main() {
   if (tried.nothing) return console.log("So there is nothing to do.");
   const ask = createInterface({ input: process.stdin, output: process.stdout });
   const word = environment === "production" ? "production" : "yes";
-  const said = await ask.question(`Reason: ${values.reason}\nType ${word} to do it: `);
+  const said = await ask.question(`Reason: ${values.reason ?? `ticket ${values.ticket}`}\nType ${word} to do it: `);
   ask.close();
   if (said.trim().toLowerCase() !== word) return console.log("Nothing was done.");
   const key = values.key ?? randomUUID();

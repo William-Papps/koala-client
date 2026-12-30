@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
-import { ALEX, BUDDY, HATS, KEY, SOLD, STEVE, folder, release, service } from "./fixtures.ts";
+import { ALEX, BUDDY, HATS, KEY, LEFT, SOLD, STEVE, folder, release, service } from "./fixtures.ts";
 import { koalaAdmin, leaves, parse } from "./koala-admin.ts";
 
 const WHY = ["--reason", "a test"];
@@ -123,4 +123,58 @@ test("for a program, the tool writes its answer and nothing else", async () => {
   const wrong = tool("leaves", "remove", "Alex", "501", ...WHY);
   assert.notEqual(wrong.status, 0);
   assert.equal(s.wallet.balance(ALEX), 500);
+});
+
+test("a beta award is one for each Minecraft account and each Discord account, and says so", async () => {
+  const s = await set("admin-award");
+  release("admin-award", 3, [...HATS, BUDDY, LEFT], () => {}, [{ ...SOLD, cosmetics: ["koala_buddy", "koala_buddy_left"] }]);
+  await s.content.look();
+  const [ann, bob] = ["123456789012345678", "223456789012345678"];
+  const alex = await s.signIn("Alex");
+  const code = async (session: string) => (await s.ask("GET", "/v1/me", undefined, session)).body.code as string;
+  const mine = await code(alex);
+  assert.match(mine, /^KOALA-[0-9A-Z]{4}-[0-9A-Z]{4}$/);
+  assert.equal(await code(alex), mine);
+  const theirs = await code(await s.signIn("Steve"));
+  assert.notEqual(theirs, mine);
+  const award = (who: string, discord: string, ticket: string, said: string, more: string[] = []) => s.run(`beta award ${who} --discord ${discord} --ticket ${ticket} --code ${said}`, more);
+
+  await assert.rejects(award("Alex", ann, "claim-1", theirs), /claim code isn't/);
+  await assert.rejects(award("Alex", "ann#1234", "claim-1", mine), /17 to 20 digits/);
+  await assert.rejects(s.run("beta award Alex --discord " + ann), /It needs/);
+  assert.match((await s.run("beta check Alex")).text, /Has not had/);
+  // A try leaves nothing behind.
+  assert.match((await award("Alex", ann, "claim-1", mine, ["--dry-run"])).text, /Given: koala_buddy/);
+  assert.deepEqual([s.ownership.owned(ALEX), s.shop.rewards.claims("beta")], [[], []]);
+
+  const given = await award("Alex", ann, "claim-1", mine.toLowerCase());
+  assert.match(given.text, /Given: koala_buddy\. Owned now: koala_buddy, koala_buddy_left\. Discord user 123456789012345678, ticket claim-1/);
+  assert.deepEqual(s.ownership.owned(ALEX), ["koala_buddy", "koala_buddy_left"]);
+  const me = (await s.ask("GET", "/v1/me", undefined, alex)).body;
+  assert.deepEqual([me.code, me.rewards, me.notices.length], [null, [], 1]);
+  // The same once more, and everything that would make it two.
+  assert.equal((await award("Alex", ann, "claim-9", mine)).nothing, true);
+  await assert.rejects(award("Alex", bob, "claim-2", mine), /Minecraft account had it already, for Discord user 123456789012345678 in ticket claim-1/);
+  await assert.rejects(award("Steve", ann, "claim-3", theirs), /Discord user had it already/);
+  assert.match((await s.run(`beta check ${ann}`)).text, /HAD the beta reward[\s\S]*ticket claim-1 {2}by admin tester/);
+  assert.equal(s.shop.rewards.claims("beta").length, 1);
+  assert.equal((await s.ask("GET", "/v1/me", undefined, alex)).body.notices.length, 1);
+
+  // A mistake: both may have it again, what they own for another reason stays, and history keeps all of it.
+  await s.run("cosmetic grant Alex koala_buddy_left", WHY);
+  await assert.rejects(s.run("beta undo Alex"), /reason/);
+  assert.match((await s.run("beta undo Alex", WHY)).text, /Taken back/);
+  assert.equal((await s.run("beta undo Alex", WHY)).nothing, true);
+  assert.deepEqual(s.ownership.owned(ALEX), ["koala_buddy_left"]);
+  await award("Steve", ann, "claim-3", theirs);
+  await award("Alex", bob, "claim-4", mine);
+  assert.match((await s.run("beta list")).text, /ticket claim-1 .* UNDONE .*: a test/);
+  for (const sql of ["DELETE FROM claims", "UPDATE claims SET discord = '999999999999999999'", "UPDATE claims SET undone = NULL, undone_who = NULL, undone_reason = NULL"]) assert.throws(() => s.db.run(sql), /history never changes/);
+  assert.match((await s.run("reconcile")).text, /All adds up/);
+});
+
+test("real players get the beta reward only for a ticket", async () => {
+  const s = await set("admin-award-real");
+  for (const line of ["beta grant Alex", "beta import list"])
+    await assert.rejects(koalaAdmin(["--env", "production", "--operator", "tester", ...line.split(" "), ...WHY], { ...s.env, KOALA_ADMINS: "tester" }, "Alex"), /beta award/);
 });

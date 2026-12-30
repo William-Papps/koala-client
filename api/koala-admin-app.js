@@ -6,6 +6,9 @@ history.replaceState(null, "", "/");
 const main = document.querySelector("main");
 const dialog = document.querySelector("dialog");
 const told = document.querySelector("#told");
+/** Whose data: the real players', or the test store's on this computer. */
+let env = localStorage.getItem("env") === "development" ? "development" : "production";
+const real = () => env === "production";
 let page = "players";
 let who = null;
 let turn = 0;
@@ -24,7 +27,7 @@ function h(kind, more, ...inside) {
 async function ask(what, body = {}) {
   let res;
   try {
-    res = await fetch(`/do/${what}`, { method: "POST", headers: { "X-Koala-Admin": word, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    res = await fetch(`/do/${what}`, { method: "POST", headers: { "X-Koala-Admin": word, "Content-Type": "application/json" }, body: JSON.stringify({ env, ...body }) });
   } catch {
     throw new Error("Koala Admin has ended. Close this window and open it again.");
   }
@@ -139,7 +142,35 @@ function people(list) {
   const name = h("input", { placeholder: "Minecraft name", autocomplete: "off", spellcheck: false, maxLength: 36, "aria-label": "Minecraft name" });
   const find = h("form", { onsubmit: (e) => (e.preventDefault(), name.value.trim() && ((who = name.value.trim()), show())) }, name, h("button.main", "Find player"));
   return h("section.card", find, h("div.people", list.map((p) =>
-    h("button.person", { onclick: () => ((who = p.uuid), show()), "aria-current": p.uuid === who ? "true" : null }, h("b", p.name ?? "Name unknown"), h("span.soft.small-text", leaves(p.balance))))));
+    h("button.person", { onclick: () => ((who = p.uuid), show()), "aria-current": p.uuid === who ? "true" : null }, h("b", p.name ?? "Name unknown"), h("span.soft.small-text", real() ? (p.owned ? `Owns ${p.owned}` : "") : leaves(p.balance))))));
+}
+
+/** The free Koala Buddy of the beta: one for each Minecraft account and each Discord account. */
+function award(p, title) {
+  const claim = p.claims.find((c) => !c.undone);
+  const before = p.claims.filter((c) => c.undone).map((c) => h("p.soft.small-text", `Given on ${day(c.at)} for ticket ${c.ticket}, taken back on ${day(c.undone)}: ${c.undone_reason}`));
+  if (claim) {
+    const why = h("input", { placeholder: "What went wrong?", maxLength: 200, "aria-label": "Why it is taken back" });
+    return h("div.card", h("h3", "Free Koala Buddy for beta players"),
+      h("p.good", `Given on ${day(claim.at)} by ${claim.who.replace(/^admin /, "")}.`), h("p.soft.small-text", `Discord user ${claim.discord}, ticket ${claim.ticket}`), before,
+      h("form", { onsubmit: (e) => (e.preventDefault(), why.value.trim().length < 3 ? (tell("Say why first."), why.focus()) : change(title("Take the beta reward back"), { what: "unaward", player: p.uuid, reason: why.value.trim() })) }, h("div.pair", why, h("button", "It was a mistake: take it back"))));
+  }
+  if (p.beta === "delivered" || p.beta === "owned") return h("div.card", h("h3", "Free Koala Buddy for beta players"), h("p.good", "This player had it already."));
+  const field = (label, more) => {
+    const input = h("input", { autocomplete: "off", spellcheck: false, ...more });
+    return [input, h("label", label, input)];
+  };
+  const [discord, l1] = field("Discord user ID", { placeholder: "17 to 20 digits", maxLength: 20, inputMode: "numeric" });
+  const [ticket, l2] = field("Ticket", { placeholder: "claim-0012", maxLength: 80 });
+  const [code, l3] = field("Claim code from their launcher", { placeholder: "KOALA-XXXX-XXXX", maxLength: 20 });
+  return h("div.card", h("h3", "Free Koala Buddy for beta players"), before,
+    h("form", { onsubmit: (e) => {
+      e.preventDefault();
+      if (!/^\d{17,20}$/.test(discord.value.trim())) return tell("The Discord user ID is 17 to 20 digits. It is in the ticket's first message."), discord.focus();
+      if (!ticket.value.trim()) return tell("Which ticket?"), ticket.focus();
+      if (!code.value.trim()) return tell("The claim code is on the Wardrobe page of the player's launcher."), code.focus();
+      change(title("Give Koala Buddy"), { what: "award", player: p.uuid, discord: discord.value.trim(), ticket: ticket.value.trim(), code: code.value.trim(), reason: `Ticket ${ticket.value.trim()}` });
+    } }, h("div.pair", l1, l2), h("div.pair", l3, h("button.main", "Give Koala Buddy"))));
 }
 
 const REASONS = ["Prize", "Testing", "Thank you", "Fixing a mistake", "Event"];
@@ -169,24 +200,25 @@ function player(p, products) {
   const undone = new Set(p.transactions.map((t) => t.reverses).filter(Boolean));
   const kinds = { grant: "Given by you", deduction: "Taken by you", purchase: "Bought", gift: "Gift to someone", reversal: "Undone", refund: "Refunded" };
   return h("section",
-    h("div.card", h("div.row", face(p), h("div.grow", h("h2", p.name ?? "Name unknown"), h("p.soft.uuid", p.uuid), p.made && h("p.soft.small-text", "A made-up player for tests")), h("div.balance", leaf(), " ", number(p.balance))),
+    h("div.card", h("div.row", face(p), h("div.grow", h("h2", p.name ?? "Name unknown"), h("p.soft.uuid", p.uuid), p.made && h("p.soft.small-text", "A made-up player for tests")), !real() && h("div.balance", leaf(), " ", number(p.balance))),
       p.onHold && h("p.bad", "This player can't buy at the moment.")),
-    h("div.card", h("h3", "Leaves"), h("form", { onsubmit: act("give", "Give") },
+    award(p, title),
+    !real() && h("div.card", h("h3", "Leaves"), h("form", { onsubmit: act("give", "Give") },
       h("div.pair", h("label", "How many", amount), h("label", "Why (only you see this)", reason, h("datalist", { id: "reasons" }, REASONS.map((r) => h("option", { value: r }))))),
       h("div.quick", [100, 1000, 10000, 100000].map((n) => h("button.small", { type: "button", onclick: () => ((amount.value = number(n)), amount.focus()) }, number(n)))),
       h("div.pair", h("button.main", "Give Leaves"), h("button", { type: "button", onclick: act("take", "Take") }, "Take Leaves")))),
     h("div.card", h("h3", "Cosmetics"), h("div.list", items.length ? items : h("p.soft", "There are no cosmetics yet."),
       h("div.row", h("div.grow", "Free beta reward", h("div.soft.small-text", beta)),
-        p.beta === "waiting" ? h("button.small", { onclick: () => change(title("Stop the beta reward"), { what: "stopBeta", player: p.uuid, reason: why() }) }, "Stop")
+        real() || p.claims.length ? null : p.beta === "waiting" ? h("button.small", { onclick: () => change(title("Stop the beta reward"), { what: "stopBeta", player: p.uuid, reason: why() }) }, "Stop")
           : (p.beta === "none" || p.beta === "taken back") && h("button.small", { onclick: () => change(title("Make a beta player"), { what: "allowBeta", player: p.uuid, reason: why() }) }, "Make a beta player")))),
-    h("div.card", h("h3", "History"), h("div.list", p.transactions.length ? p.transactions.map((t) =>
+    !(real() && !p.transactions.length) && h("div.card", h("h3", "History"), h("div.list", p.transactions.length ? p.transactions.map((t) =>
       h("div.row", h("div.grow", kinds[t.kind] ?? nice(t.kind), h("div.soft.small-text", `${day(t.at)}${t.reason ? ` · ${["purchase", "gift"].includes(t.kind) ? nice(t.reason) : t.reason}` : ""}`)),
         h(`span.number${t.delta > 0 ? ".good" : ""}`, `${t.delta > 0 ? "+" : ""}${number(t.delta)}`),
         undone.has(t.id) ? h("span.soft.small-text", "undone") : ["grant", "purchase", "gift"].includes(t.kind) && h("button.small", { onclick: () => change(title("Undo this"), { what: "undo", id: t.id, reason: "Undone in Koala Admin" }) }, "Undo"))) : h("p.soft", "Nothing happened yet."))),
   );
 }
 
-const DID = { "leaves grant": "Gave Leaves", "leaves remove": "Took Leaves", "cosmetic grant": "Gave a cosmetic", "cosmetic revoke": "Took a cosmetic back", "beta allowed": "Made a beta player", "beta taken back": "Stopped the beta reward", reverse: "Undid a change", "store enable": "Started selling", "store disable": "Stopped selling" };
+const DID = { "leaves grant": "Gave Leaves", "leaves remove": "Took Leaves", "cosmetic grant": "Gave a cosmetic", "cosmetic revoke": "Took a cosmetic back", "beta award": "Gave the beta's Koala Buddy", "beta undo": "Took a beta reward back", "beta allowed": "Made a beta player", "beta taken back": "Stopped the beta reward", reverse: "Undid a change", "store enable": "Started selling", "store disable": "Stopped selling" };
 
 const pages = {
   async players() {
@@ -213,14 +245,27 @@ const pages = {
     const [{ log }, { players }, books] = await Promise.all([ask("activity"), ask("players"), ask("books").catch((e) => ({ wrong: true, text: e.message })), goods()]);
     const called = new Map(players.map((p) => [p.uuid, p.name]));
     // Giving a cosmetic writes a second, shorter line beside the one with the reason.
-    const lines = log.filter((l) => !(l.who.startsWith("admin ") && ["grant", "revoke"].includes(l.what)));
+    const lines = log.filter((l) => !(l.who.startsWith("admin ") && ["grant", "revoke", "reward"].includes(l.what)));
     return h("section", h("h2", "Activity"), h(`p${books.wrong ? ".bad" : ".soft"}`, books.text), h("br"), h("div.card", h("div.list", lines.length ? lines.map((l) =>
       h("div.row", h("div.grow", `${DID[l.what] ?? nice(l.what)}${l.uuid ? ` · ${called.get(l.uuid) ?? l.uuid}` : ""}`, h("div.soft.small-text", plain(l.about.replace(/(by )?\blt_[0-9a-f]{24}/g, "").replace(/ +:/, ":").replace(/^[: ]+/, "").replace(/^\d+/, (n) => leaves(n))))), h("span.soft.small-text", day(l.at)))) : h("p.soft", "You haven't changed anything yet."))));
   },
 };
 
+const where = document.querySelector("#where");
+where.addEventListener("click", () => {
+  env = real() ? "development" : "production";
+  localStorage.setItem("env", env);
+  who = null;
+  page = "players";
+  names.clear();
+  show();
+});
+
 async function show() {
   const mine = ++turn;
+  where.textContent = real() ? "Real players" : "Test store";
+  where.title = real() ? "What you change here reaches real players. Click for the test store." : "Nothing here reaches real players. Click for the real ones.";
+  document.body.classList.toggle("real", real());
   for (const b of document.querySelectorAll("nav button")) b.dataset.page === page ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
   let made;
   try {

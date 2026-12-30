@@ -53,7 +53,7 @@ export class Shop {
     this.wallet = new Wallet(db);
     this.rewards = new Rewards(db, this.#ownership, this.#content);
     this.disputes = new Disputes(db, this.#ownership);
-    cosmetics.more = (uuid) => ({ leaves: this.wallet.balance(uuid), notices: this.#notices(uuid), rewards: this.rewards.waiting(uuid) });
+    cosmetics.more = (uuid) => ({ leaves: this.wallet.balance(uuid), notices: this.#notices(uuid), rewards: this.rewards.waiting(uuid), code: this.rewards.code("beta", uuid) });
   }
 
   // ----- What is for sale -----

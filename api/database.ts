@@ -113,8 +113,28 @@ const LEAVES = `
   CREATE TRIGGER log_last BEFORE DELETE ON log BEGIN SELECT RAISE(ABORT, 'history never changes'); END;
 `;
 
+/** Form 3: which Discord account a reward went out for, and the word the claim codes are made with. */
+const CLAIMS = `
+  -- One line for each reward an administrator handed out for a Discord ticket. A mistake is marked as undone,
+  -- never deleted; of the others there is one at most for each Discord account and each Minecraft account.
+  CREATE TABLE claims (
+    id INTEGER PRIMARY KEY, reward TEXT NOT NULL, uuid TEXT NOT NULL REFERENCES players,
+    discord TEXT NOT NULL CHECK (length(discord) BETWEEN 17 AND 20 AND discord NOT GLOB '*[^0-9]*'),
+    ticket TEXT NOT NULL, at INTEGER NOT NULL, who TEXT NOT NULL,
+    undone INTEGER, undone_who TEXT, undone_reason TEXT,
+    CHECK ((undone IS NULL) = (undone_who IS NULL) AND (undone IS NULL) = (undone_reason IS NULL))) STRICT;
+  CREATE UNIQUE INDEX claims_discord ON claims (reward, discord) WHERE undone IS NULL;
+  CREATE UNIQUE INDEX claims_uuid ON claims (reward, uuid) WHERE undone IS NULL;
+  CREATE TRIGGER claims_stay BEFORE UPDATE ON claims
+    WHEN OLD.undone IS NOT NULL OR NEW.id <> OLD.id OR NEW.reward <> OLD.reward OR NEW.uuid <> OLD.uuid OR NEW.discord <> OLD.discord
+      OR NEW.ticket <> OLD.ticket OR NEW.at <> OLD.at OR NEW.who <> OLD.who
+    BEGIN SELECT RAISE(ABORT, 'history never changes'); END;
+  CREATE TRIGGER claims_last BEFORE DELETE ON claims BEGIN SELECT RAISE(ABORT, 'history never changes'); END;
+  INSERT INTO about VALUES ('claim secret', lower(hex(randomblob(32))));
+`;
+
 /** Each step brings the data from the form before to its own. Only ever add one. */
-const STEPS = [OWNERSHIP, LEAVES];
+const STEPS = [OWNERSHIP, LEAVES, CLAIMS];
 /** The form of the tables. */
 export const FORM = STEPS.length;
 

@@ -17,7 +17,7 @@ async function app(name: string, onAlone?: () => void) {
   release(name, 2, [...HATS, BUDDY], () => {}, [SOLD]);
   await s.content.look();
   const env = { KOALA_CONTENT: s.place, KOALA_CONTENT_KEY: KEY, KOALA_CONTENT_CHANNEL: "test", KOALA_API_DATA: data, KOALA_DEV_PLAYERS: "Alex,Steve" };
-  const { server, word } = makeApp((list, input) => koalaAdmin(["--env", "development", "--operator", "tester", ...list], env, input), onAlone);
+  const { server, word } = makeApp((list, environment) => koalaAdmin(["--env", environment, "--operator", "tester", ...list], env), onAlone);
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   open.push(server);
   const { port } = server.address() as AddressInfo;
@@ -31,7 +31,7 @@ async function app(name: string, onAlone?: () => void) {
       }).on("error", fail);
       r.end(body === undefined ? undefined : JSON.stringify(body));
     });
-  const ask = (what: string, body: unknown = {}) => raw("POST", `/do/${what}`, body);
+  const ask = (what: string, body: object = {}) => raw("POST", `/do/${what}`, { env: "development", ...body });
   return { ...s, port, word, raw, ask };
 }
 
@@ -82,9 +82,27 @@ test("cosmetics, the beta reward and the store", async () => {
   assert.match((await a.ask("books")).body.text, /wallets/);
 });
 
+test("the beta's Koala Buddy is given for a ticket, shown first, and taken back after a mistake", async () => {
+  const a = await app("app-award");
+  const code = a.shop.rewards.code("beta", ALEX);
+  const body = { what: "award", player: "Alex", discord: "123456789012345678", ticket: "claim-0001", code, reason: "Ticket claim-0001" };
+  assert.equal((await a.ask("try", { ...body, code: "KOALA-0000-0000" })).status, 400);
+  const tried = await a.ask("try", body);
+  assert.deepEqual([tried.status, a.ownership.owned(ALEX)], [200, []]);
+  await a.ask("do", { ticket: tried.body.ticket });
+  assert.deepEqual(a.ownership.owned(ALEX), ["koala_buddy"]);
+  assert.equal((await a.ask("player", { player: "Alex" })).body.claims[0].ticket, "claim-0001");
+  const undo = await a.ask("try", { what: "unaward", player: ALEX, reason: "the wrong player" });
+  await a.ask("do", { ticket: undo.body.ticket });
+  assert.deepEqual(a.ownership.owned(ALEX), []);
+  // Which players it means is always said; the test data never passes for the real one.
+  assert.equal((await a.ask("players", { env: "somewhere" })).status, 400);
+  assert.equal((await a.ask("players", { env: "production" })).status, 400);
+});
+
 test("only its own window can use it", async () => {
   const a = await app("app-door");
-  const give = { what: "give", player: "Alex", amount: "5", reason: "a test" };
+  const give = { env: "development", what: "give", player: "Alex", amount: "5", reason: "a test" };
   for (const headers of [{ "X-Koala-Admin": "" }, { "X-Koala-Admin": "x".repeat(a.word.length) }, { Host: "evil.example" }, { Host: `localhost:${a.port}` }, { Origin: "https://evil.example" }, { Origin: "null" }])
     assert.equal((await a.raw("POST", "/do/try", give, headers as any)).status, 403, JSON.stringify(headers));
   assert.equal((await a.raw("GET", "/", undefined, { Host: "evil.example" })).status, 403);
