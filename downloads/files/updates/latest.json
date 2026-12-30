@@ -1,0 +1,56 @@
+{
+  "format": 1,
+  "product": "koala-client",
+  "channel": "stable",
+  "build": 3,
+  "version": "0.1.0-beta.1",
+  "notes": [
+    "The first beta."
+  ],
+  "files": [
+    {
+      "path": "koala-launcher.exe",
+      "part": "launcher",
+      "size": 79005184,
+      "sha256": "8b177f58df99e6695dd662506dae99e748b50fa2dbbdc6eff766a6cee0b8ef4e",
+      "whole": {
+        "sha256": "4e7d373a129a8732fece2914682a82dbd81ddb6deb03ed350a3af2331df55350",
+        "size": 31482723
+      },
+      "patches": []
+    },
+    {
+      "path": "koala-client.exe",
+      "part": "game",
+      "size": 110862784,
+      "sha256": "319132bd2bc1b30bac9f35ba6afcb512dc1ea04251e78e98ccfb31f9c2f0c776",
+      "whole": {
+        "sha256": "90099a5a7cbb27ecc583989afaf21c55ff1dbfbf0179ca99dd5542c7fdef5c08",
+        "size": 47419073
+      },
+      "patches": []
+    },
+    {
+      "path": "LICENSE",
+      "part": "other",
+      "size": 1120,
+      "sha256": "06b767be20580df3cd9ad6231aa9e775451d21bdf7f594fddb94523b7e363fb9",
+      "whole": {
+        "sha256": "70ee09edb9433c8bdb4367886562d0d760f8bba6ccdc7cbee3bee01eb7df7870",
+        "size": 666
+      },
+      "patches": []
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "part": "other",
+      "size": 23921,
+      "sha256": "be3f0c3b416f53956576a6c9cebb3dc1b1486e47cc25f5891fa024fbec03910e",
+      "whole": {
+        "sha256": "dbe846cb82ed7474b68f238b39331e8cd7a96193ee0962ce2c7699586c03fa5b",
+        "size": 7944
+      },
+      "patches": []
+    }
+  ]
+}
