@@ -15,10 +15,14 @@ A restart forgets who is playing; games sign in again by themselves. Names, ids 
 | `website/lib/presence.ts` | sign-in through Mojang, and who plays Koala now | memory only |
 | `disputes.ts` | what happens to an order later: refunds, chargebacks, fraud, and putting mistakes right | `koala.db` |
 | `ownership.ts` | which account owns which cosmetic; grants, orders, presents, refunds | `koala.db` |
+| `wallet.ts` | each account's Leaves, and every change of them | `koala.db` |
+| `shop.ts` | what is for sale, buying, giving, putting it right | `koala.db` |
+| `rewards.ts` | who may take a free cosmetic, and who did | `koala.db` |
+| `names.ts`, `made.ts` | which account has a name now (Mojang says); made-up players for tests | a minute |
 | `cosmetics.ts` | what each player wears, and telling games of a change | `koala.db` |
 | `content.ts` | the released catalogue and files, from a signed list | nothing |
 | `database.ts`, `backup.ts` | the data file, its copies, putting one back | |
-| `server.ts`, `admin.ts` | the internet's side, the administrator's side | |
+| `server.ts`, `koala-admin.ts`, `admin.ts` | the internet's side; the administrator's (koala-admin.md); orders in dispute | |
 
 Without `KOALA_CONTENT` and `KOALA_CONTENT_KEY` (in `/etc/koala-api.env` on the machine) only presence runs.
 
@@ -26,15 +30,34 @@ Without `KOALA_CONTENT` and `KOALA_CONTENT_KEY` (in `/etc/koala-api.env` on the 
 
 - **An account is its Minecraft UUID, as Mojang confirmed it.** Names are only shown. A new name, computer or installation changes nothing; another account is another inventory.
 - **One record for each account and cosmetic.** The database refuses a second one, and refuses to move one.
-- **No request of a player gives, takes or moves anything.** Only `admin.ts` does today:
-
-      sh /srv/koala-api/app/api/deploy/release.sh admin grant <UUID> <cosmetic>
-
+- **No request of a player gives itself anything but what it pays for in Leaves,** or a reward an administrator allowed.
 - **The same order twice gives once.** An order for what is owned already is kept as `duplicate`: the shop owes that money back. A shop asks `missing` before it sells.
 - **A refund takes back what that order gave,** unless it was also granted or bought otherwise. **A present stays with who got it,** also when its giver has their money back. Whoever sells presents has to settle that with the giver.
 - **A refund is not fraud.** `disputes.ts` keeps them apart: a refund in good faith has no consequences, an open chargeback only stops the payer from buying more, and only an administrator can call something fraud, with a reason. Nothing is ever held against who got a present. Every step stays in a history that can't be changed. `admin.ts case SHOP ORDER` shows it whole, with the payer's other orders and presents.
 
-For later: a payment provider's checked message calls `fulfil`, and `settle` for what comes after. A wallet puts its own table beside these and takes its Credits and calls `fulfil` inside one `Database.whole`, so both happen or neither. Nothing here handles money, and no shop is connected.
+## Leaves
+
+Koala's own currency: whole numbers, 0 to 1,000,000,000 an account. They don't expire, and no request moves them to another account or turns them into money.
+
+- **The ledger is the wallet.** Each change is a line in `ledger` that the database lets nobody change or delete, and only a new line moves a balance. `reconcile` adds all of it up again, each day too.
+- **Paying and getting are one step.** The price leaves the wallet and the cosmetic arrives in one `Database.whole`, for a gift too: both or neither.
+- **An order has the buyer's own key.** Sent again after an answer got lost, it says what happened the first time and takes nothing.
+- **The service says the price** (from the signed catalogue) and refuses an order that names another, or another account than the session's.
+- **Nothing is for sale until an administrator says so,** and only if its model is really there: `koala-admin store enable`.
+- **A gift is for an account, not for a name.** The name is looked up at Mojang once, shown, and sealed for 5 minutes into the token the order brings. It is owned by that UUID from then on, also when they never used Koala Client.
+
+| | |
+| --- | --- |
+| `GET /v1/store` | what is for sale and for how much; no sign-in |
+| `GET /v1/me` | also `leaves`, `notices`, `rewards` |
+| `GET /v1/history` | what the wallet did, gifts that came |
+| `POST /v1/gifts/recipient` | who has a name; a token for the order |
+| `POST /v1/orders` | buys or gives |
+| `POST /v1/rewards/claim`, `POST /v1/notices/seen` | |
+
+For later: a payment provider's checked message adds a `topup` line with the payment's number as its key, so the same message twice adds once; a refund there is a `reversal`. Nothing here handles money, and no shop is connected.
+
+**None of this runs at api.koalaclient.net yet.** It runs on one computer, for tests (koala-admin.md).
 
 ## Switching accounts in the game
 
