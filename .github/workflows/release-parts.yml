@@ -1,0 +1,43 @@
+name: Join release parts
+
+# Joins files that were uploaded to a release in pieces (<file>.part-01, ...). See downloads/README.md.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release's tag, such as v0.1.0-beta.1
+        required: true
+      ref:
+        description: The branch whose downloads/release.json lists the files
+        default: main
+
+permissions:
+  contents: write
+
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+      - name: Join, compare, upload
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          mkdir parts whole
+          gh release download "$TAG" --pattern '*.part-*' --dir parts
+          for first in parts/*.part-01; do
+            name="$(basename "$first" .part-01)"
+            cat "parts/$name".part-* > "whole/$name"
+            want="$(jq -r --arg n "$name" '.files | to_entries[] | select(.key | split("/") | last == $n) | .value.sha256' downloads/release.json)"
+            have="$(sha256sum "whole/$name" | cut -d' ' -f1)"
+            if [ "$want" != "$have" ]; then echo "$name isn't the listed file ($have, not $want)"; exit 1; fi
+            echo "$name: right"
+          done
+          gh release upload "$TAG" whole/*
+          for part in parts/*; do gh release delete-asset "$TAG" "$(basename "$part")" --yes; done

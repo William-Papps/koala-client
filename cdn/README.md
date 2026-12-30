@@ -17,7 +17,7 @@ Put it in `files` and push to `main`. `.github/workflows/cdn.yml` checks the fol
 
 ## Limits
 
-25 MB for one file and 20,000 files. A stopped download starts again from the beginning: this hosting doesn't send part of a file. So **the launcher and its updates don't belong here**. They need GitHub Releases or Cloudflare R2, which needs a subscription that can cost money when its free amount is used up.
+25 MB for one file and 20,000 files. A stopped download starts again from the beginning: this hosting doesn't send part of a file. So **the launcher and its updates don't belong here**. They have [downloads.koalaclient.net](../downloads/README.md).
 
 ## Going back
 

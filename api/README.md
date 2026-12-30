@@ -17,7 +17,7 @@ A restart forgets who is playing; games sign in again by themselves. Names, ids 
 | `ownership.ts` | which account owns which cosmetic; grants, orders, presents, refunds | `koala.db` |
 | `wallet.ts` | each account's Leaves, and every change of them | `koala.db` |
 | `shop.ts` | what is for sale, buying, giving, putting it right | `koala.db` |
-| `rewards.ts` | who may take a free cosmetic, and who did | `koala.db` |
+| `rewards.ts` | who may take a free cosmetic, who did, and for which Discord ticket | `koala.db` |
 | `names.ts`, `made.ts` | which account has a name now (Mojang says); made-up players for tests | a minute |
 | `cosmetics.ts` | what each player wears, and telling games of a change | `koala.db` |
 | `content.ts` | the released catalogue and files, from a signed list | nothing |
@@ -49,7 +49,7 @@ Koala's own currency: whole numbers, 0 to 1,000,000,000 an account. They don't e
 | | |
 | --- | --- |
 | `GET /v1/store` | what is for sale and for how much; no sign-in |
-| `GET /v1/me` | also `leaves`, `notices`, `rewards` |
+| `GET /v1/me` | also `leaves`, `notices`, `rewards`, `code` |
 | `GET /v1/history` | what the wallet did, gifts that came |
 | `POST /v1/gifts/recipient` | who has a name; a token for the order |
 | `POST /v1/orders` | buys or gives |
@@ -57,7 +57,11 @@ Koala's own currency: whole numbers, 0 to 1,000,000,000 an account. They don't e
 
 For later: a payment provider's checked message adds a `topup` line with the payment's number as its key, so the same message twice adds once; a refund there is a `reversal`. Nothing here handles money, and no shop is connected.
 
-**None of this runs at api.koalaclient.net yet.** It runs on one computer, for tests (koala-admin.md).
+At api.koalaclient.net nothing is for sale and nobody has Leaves: no released product has a price. What is used there is ownership, and the free Koala Buddy of the beta.
+
+## The beta's Koala Buddy
+
+An administrator gives it for a Discord ticket (`koala-admin beta award`). The table `claims` has one line for each, with the Discord user ID, the ticket, who gave it and when; the database refuses a second one for the same Minecraft or the same Discord account. A mistake is marked as undone, never deleted. `GET /v1/me` has `code` for an account that hasn't had it: made from the UUID with a secret that only this data has, so whoever knows it was signed in with that account.
 
 ## Switching accounts in the game
 
@@ -96,7 +100,8 @@ The website goes on working, and so does the game, without the marks beside name
 2. Write `api/deploy/target.local` (not in git): `server=<address>` and `key=<path of the SSH private key>`.
 3. `deploy.ps1 -Setup`, then `deploy.ps1`.
 4. In Cloudflare, delete the old tunnel `koala-api` and the DNS record `api`, if they are there.
-5. On the machine: `sh connect-tunnel.sh`. The owner opens the address it prints and allows it. That broad permission is deleted from the machine right after; what stays runs this one tunnel only.
+5. `/etc/koala-api.env` on the machine, owned by root, mode 600: `KOALA_CONTENT=https://cdn.koalaclient.net/content`, `KOALA_CONTENT_KEY` (the public one, as in the game's `packaging/release.json`), `KOALA_CONTENT_CHANNEL=stable`, `KOALA_ADMINS`. Then put back the newest copy with `-Restore`.
+6. On the machine: `sh connect-tunnel.sh`. The owner opens the address it prints and allows it. That broad permission is deleted from the machine right after; what stays runs this one tunnel only.
 
 ## Set by hand in Cloudflare
 

@@ -48,18 +48,19 @@ On this computer:
 
 ## The player service
 
-It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.md](../api/README.md). The site does not need it. No released game uses it yet, so its texts in the guide and on the privacy page are not online either.
+It runs at `https://api.koalaclient.net`, apart from this site: see [api/README.md](../api/README.md). The site does not need it.
 
 ## Addresses for later
 
-Only `api.`, `cdn.`, `discord.`, `download.`, `status.` and `store.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
+Only `api.`, `cdn.`, `discord.`, `download.`, `downloads.`, `status.` and `store.` exist. Make a DNS record only on the day its service starts: a record that points at nothing can be taken over by someone else. Never make a wildcard record.
 
 | Address | Plan | Cost |
 | --- | --- | --- |
 | `api.` | **Running.** The player service, in a virtual machine of its own at home, behind Cloudflare Tunnel. Moving it to a Worker with one Durable Object would free it from the home connection, once tested that Mojang answers Cloudflare's servers | Free |
 | `auth.` | Not needed yet: players sign in with Microsoft, and `api.` checks them with Mojang. Only for Koala accounts, if they ever come | Free |
 | `cdn.` | **Running.** Small public files, from the folder `cdn/files`: see [cdn/README.md](../cdn/README.md). For files over 25 MB, or a launcher's updates: Cloudflare R2, which needs a subscription that bills what goes over its free amount | Free |
-| `download.` | **Forwards to the site's Download page** for now: the Redirect Rule "Download page" (temporary, every path) and a placeholder DNS record. There is no release yet. For the launcher: GitHub Releases first, R2 when that isn't enough; signed files and published checksums. A launcher that updates itself needs real files at its address, so change the rule before one is built with `download.` in it | Free, except a code-signing certificate |
+| `downloads.` | **Running.** The installer and the launcher's updates: see [downloads/README.md](../downloads/README.md). The big files are in GitHub Releases; R2 can take their place without a new address | Free, except a code-signing certificate |
+| `download.` | Forwards to the site's Download page: the Redirect Rule "Download page" (temporary, every path) and a placeholder DNS record | Free |
 | `store.` | **Running,** as a coming-soon page of its own: see [store/README.md](../store/README.md). Later, real money only through a payment company's hosted checkout. Never card details on our own servers. Check Minecraft's usage rules first | Free; later a share of each sale |
 | `discord.` | **Running.** A Redirect Rule to the invite link | Free |
 | `status.` | **Running.** A Worker that checks the others every minute: see [status/README.md](../status/README.md) | Free |
@@ -69,6 +70,6 @@ Only `api.`, `cdn.`, `discord.`, `download.`, `status.` and `store.` exist. Make
 - Only through Cloudflare Tunnel: it calls out, so no port is opened on the router and the home address stays hidden.
 - `cloudflared` runs in the service's own virtual machine, on a network that can't reach the rest of the house. One tunnel for each environment, and each hostname goes to one port; everything else answers 404.
 - Proxmox, SSH, router pages, databases and the owner's PC never get a public hostname, not even behind a login. Reach them over the home network or a private VPN.
-- The player service has nothing to back up. A service that keeps data needs its backups on the other server.
+- A service that keeps data needs copies on another machine. The player service's: [api/README.md](../api/README.md), Copies.
 - A rate limit in Cloudflare in front of every service. The free plan has one rule, used by `api.`.
 - The website must keep working when everything at home is off.

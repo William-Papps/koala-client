@@ -1,0 +1,52 @@
+name: Downloads
+
+# Puts downloads.koalaclient.net online when it changes, then downloads every file once to compare it.
+on:
+  push:
+    branches: [main]
+    paths: [downloads/**, .github/workflows/downloads.yml]
+  pull_request:
+    paths: [downloads/**, .github/workflows/downloads.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: downloads-${{ github.event_name == 'pull_request' && github.ref || 'live' }}
+
+defaults:
+  run:
+    working-directory: website
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: website/package-lock.json
+      - run: npm ci
+      - run: node --test ../downloads/downloads.test.mjs
+      - run: node ../downloads/check.mjs
+      - run: npx wrangler deploy --dry-run --config ../downloads/wrangler.jsonc
+      - name: Put it online
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: npx wrangler deploy --config ../downloads/wrangler.jsonc
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      - name: Download every file
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: |
+          for try in 1 2 3 4 5 6; do
+            sleep 20
+            node ../downloads/check.mjs --online && exit 0
+          done
+          exit 1

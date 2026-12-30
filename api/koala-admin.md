@@ -4,22 +4,57 @@
 
 Double-click **Koala Admin** on the desktop. It has everything most days need:
 
-- **Players**: type a Minecraft name, or click someone. Give or take Leaves, give or take back a cosmetic, make
-  someone a beta player, and undo a line of the history.
-- **Store**: start or stop selling something.
+- **Players**: type a Minecraft name, or click someone. Give the beta's Koala Buddy, give or take back a cosmetic.
+- **Store**: what there is, and whether it is for sale.
 - **Activity**: what was changed, when and why, and whether all balances add up.
 
-Every change is shown first (who, before, after) and happens at "Yes, do it", once. The window is for this
-computer only: it listens on 127.0.0.1, needs a word that is new at each start, and ends when it is closed. It
-works on the test store; the real one isn't online yet. The test store needn't be running.
+The button at the top right says whose data it is: **Real players** (green), or **Test store** (pink), which also has Leaves to play with and
+reaches nobody. Every change is shown first and happens at "Yes, do it", once. The window listens on 127.0.0.1 only, needs a word that is
+new at each start, and ends when it is closed.
 
 To put it on the desktop (again): `powershell -ExecutionPolicy Bypass -File api\koala-admin-shortcut.ps1`
 
 If it doesn't open, `node api\koala-admin-app.ts` in a terminal says why. The commands below do the same and more.
 
+## Koala Buddy for a beta player
+
+One for each Minecraft account and one for each Discord account, for good. The service keeps count, not Discord.
+
+1. The player's ticket has their Minecraft name, and the **claim code** from their launcher (Wardrobe, "Beta claim code"). Only somebody who has started
+   Koala Client and is signed in with that very account can see it. Never ask for a password, a sign-in code or a file.
+2. In Discord, right-click the player, **Copy User ID** (Settings, Advanced, Developer Mode makes that appear).
+3. Koala Admin, **Real players**, find the Minecraft name. "This player had it already" or a date means: no second one.
+4. Fill in the Discord user ID, the ticket's name and the code, press **Give Koala Buddy**, look at what is shown, **Yes, do it**.
+5. The page now says when and for which ticket. The player sees it within a minute in the launcher's Wardrobe, without a restart.
+
+| It says | Do |
+| --- | --- |
+| The claim code isn't this Minecraft account's | Ask which account is signed in in the launcher, and for the code again |
+| This Discord user, or this Minecraft account, had it already | Explain it kindly; the ticket it names has the details |
+| You don't know whether it worked | Do it again: the same claim twice is one |
+| It went to the wrong player | Their page, "It was a mistake: take it back", with a reason. Then both accounts may have one again. The history keeps it |
+
+The same in PowerShell:
+
+```powershell
+.\api\koala-admin.cmd --env production beta award NAME --discord 123456789012345678 --ticket claim-0012 --code KOALA-XXXX-XXXX
+```
+
+```powershell
+.\api\koala-admin.cmd --env production beta check NAME
+```
+
+```powershell
+.\api\koala-admin.cmd --env production beta undo NAME --reason "the wrong player"
+```
+
+`beta check` also takes a Discord user ID, and `beta list` shows all of them.
+
+## The commands
+
 The administrator's tool. Nothing of it is in the game, the launcher or the website, and it holds no key and no password.
 
-In PowerShell, in the folder `koala-leaves`:
+In PowerShell, in this repository's folder:
 
 ```powershell
 .\api\koala-admin.cmd help
@@ -58,7 +93,8 @@ Every change needs a `--reason`. Who did it, when and why goes in a record that 
 | `cosmetic grant <player> <item>`, `cosmetic revoke <player> <item>` | |
 | `transactions <player>`, `transaction <id>` | |
 | `reverse <id>` | gives a purchase's Leaves back and takes the item, or takes a grant back. Once each. A gift stays with who got it |
-| `beta grant <player>`, `beta revoke <player>`, `beta list` | who may take the free Koala Buddy |
+| `beta award <player>`, `beta check <player or Discord ID>`, `beta undo <player>`, `beta list` | the free Koala Buddy, for a Discord ticket (above) |
+| `beta grant <player>`, `beta revoke <player>` | they may take it themselves; for test data |
 | `beta import <file>` | a reviewed list, one name or UUID a line; `#` starts a remark. One wrong line and nobody is added |
 | `store list`, `store enable <item>`, `store disable <item>` | nothing is for sale before it is enabled, and only an item whose model is really there can be |
 | `audit` | what administrators did lately |
@@ -82,7 +118,7 @@ It has to run once before the tool has data to work on. From `koala-dev`:
 .\staging\staging.cmd start
 ```
 
-Leave that window open. In another one, in `koala-leaves`, open the store and load an account:
+Leave that window open. In another one, in this repository's folder, open the store and load an account:
 
 ```powershell
 .\api\koala-admin.cmd --env development store enable koala_buddy --reason "testing"
@@ -92,8 +128,7 @@ Leave that window open. In another one, in `koala-leaves`, open the store and lo
 .\api\koala-admin.cmd --env development leaves grant NAME 100000 --reason "testing the store"
 ```
 
-## For the real service, later
+## The real service
 
-Nothing of this is switched on there. It needs, in this order and each with the owner's yes: the content key and the first content
-release (`docs/content.md` of the game), this version of the service, `KOALA_ADMINS=<your name on that machine>` in
-`/etc/koala-api.env`, and `store enable`. The way over SSH has been written but never run against the real machine.
+It takes `koala-admin` over SSH, with the key named in `api/deploy/target.local`, from whoever `KOALA_ADMINS` in `/etc/koala-api.env` on the machine names
+(`<Windows user>@<computer>`). The store stays closed there: no product has a price, so `store enable` refuses.

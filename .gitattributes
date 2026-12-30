@@ -1,2 +1,4 @@
 vault/**/*.sh text eol=lf
 vault/*.sh text eol=lf
+cdn/files/content/** -text
+downloads/files/** -text
