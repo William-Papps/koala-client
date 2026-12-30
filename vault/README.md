@@ -3,7 +3,7 @@
 Who owns what is worth more than the machine it is on. Each night a second machine, in another
 physical server, fetches a sealed copy.
 
-**State: written and tested on a PC with real encryption. Not set up on any server.**
+Written and tested with real encryption.
 
 | | |
 | --- | --- |

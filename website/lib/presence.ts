@@ -21,7 +21,7 @@ type State = { key: Buffer; seen: Map<string, number>; checks: number; onSignIn?
 
 // Each route may load its own copy of this file, so the state lives on the process.
 const shared = globalThis as typeof globalThis & { koalaPresence?: State };
-const state = (shared.koalaPresence ??= { key: randomBytes(32), seen: new Map(), checks: 0 });
+const state: State = (shared.koalaPresence ??= { key: randomBytes(32), seen: new Map(), checks: 0 });
 
 const sign = (kind: string, text: string, length: number) =>
   createHmac("sha256", state.key).update(`${kind}:${text}`).digest("hex").slice(0, length);
