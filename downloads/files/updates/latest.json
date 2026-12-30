@@ -2,33 +2,49 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 3,
-  "version": "0.1.0-beta.1",
+  "build": 4,
+  "version": "0.1.0-beta.2",
   "notes": [
-    "The first beta."
+    "Fullbright now works on every server. Some servers ban it, so check their rules first."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
       "size": 79005184,
-      "sha256": "8b177f58df99e6695dd662506dae99e748b50fa2dbbdc6eff766a6cee0b8ef4e",
+      "sha256": "e00821dfd046f84a3f5f52aa322b35081fb928259379be3f89d9b3497e5fa65d",
       "whole": {
-        "sha256": "4e7d373a129a8732fece2914682a82dbd81ddb6deb03ed350a3af2331df55350",
-        "size": 31482723
+        "sha256": "6d411255365eddef2a112740561f32a301d6608802c282e8d6418fafcba73eb0",
+        "size": 31482718
       },
-      "patches": []
+      "patches": [
+        {
+          "from": "8b177f58df99e6695dd662506dae99e748b50fa2dbbdc6eff766a6cee0b8ef4e",
+          "object": {
+            "sha256": "195f166ffbb9b36d7feb0dde1967a5a8e2f5ee2ad6de15c8796db4df785eec3a",
+            "size": 76922
+          }
+        }
+      ]
     },
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 110862784,
-      "sha256": "319132bd2bc1b30bac9f35ba6afcb512dc1ea04251e78e98ccfb31f9c2f0c776",
+      "size": 110859862,
+      "sha256": "b6b5cd5afea65ec07ebe2df9611a353ec70e3a043c8793d7fe225980e2733603",
       "whole": {
-        "sha256": "90099a5a7cbb27ecc583989afaf21c55ff1dbfbf0179ca99dd5542c7fdef5c08",
-        "size": 47419073
+        "sha256": "602acb5ed4c69e1459375a5ea87202b19513963aecf846e7ce0acf4c227eeff4",
+        "size": 47419274
       },
-      "patches": []
+      "patches": [
+        {
+          "from": "319132bd2bc1b30bac9f35ba6afcb512dc1ea04251e78e98ccfb31f9c2f0c776",
+          "object": {
+            "sha256": "015cf3dfd79d5db6e34c9082e9e1ddf69cbd5e6ba4f7fde0ef3bf4d2656a475c",
+            "size": 2015767
+          }
+        }
+      ]
     },
     {
       "path": "LICENSE",

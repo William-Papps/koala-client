@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0-beta.1",
-  "tag": "v0.1.0-beta.1",
-  "build": 3,
+  "version": "0.1.0-beta.2",
+  "tag": "v0.1.0-beta.2",
+  "build": 4,
   "date": "2026-12-30",
-  "setup": "Koala-Client-Setup-0.1.0-beta.1.exe",
+  "setup": "Koala-Client-Setup-0.1.0-beta.2.exe",
   "files": {
     "Koala-Client-Setup-0.1.0-beta.1.exe": {
       "tag": "v0.1.0-beta.1",
@@ -29,6 +29,31 @@
       "tag": "v0.1.0-beta.1",
       "size": 7944,
       "sha256": "dbe846cb82ed7474b68f238b39331e8cd7a96193ee0962ce2c7699586c03fa5b"
+    },
+    "Koala-Client-Setup-0.1.0-beta.2.exe": {
+      "tag": "v0.1.0-beta.2",
+      "size": 58893893,
+      "sha256": "daed9aa59db9e931a442aefeb7f283cf1016563150158820b9ac4607954dcc00"
+    },
+    "updates/objects/6d411255365eddef2a112740561f32a301d6608802c282e8d6418fafcba73eb0": {
+      "tag": "v0.1.0-beta.2",
+      "size": 31482718,
+      "sha256": "6d411255365eddef2a112740561f32a301d6608802c282e8d6418fafcba73eb0"
+    },
+    "updates/objects/195f166ffbb9b36d7feb0dde1967a5a8e2f5ee2ad6de15c8796db4df785eec3a": {
+      "tag": "v0.1.0-beta.2",
+      "size": 76922,
+      "sha256": "195f166ffbb9b36d7feb0dde1967a5a8e2f5ee2ad6de15c8796db4df785eec3a"
+    },
+    "updates/objects/602acb5ed4c69e1459375a5ea87202b19513963aecf846e7ce0acf4c227eeff4": {
+      "tag": "v0.1.0-beta.2",
+      "size": 47419274,
+      "sha256": "602acb5ed4c69e1459375a5ea87202b19513963aecf846e7ce0acf4c227eeff4"
+    },
+    "updates/objects/015cf3dfd79d5db6e34c9082e9e1ddf69cbd5e6ba4f7fde0ef3bf4d2656a475c": {
+      "tag": "v0.1.0-beta.2",
+      "size": 2015767,
+      "sha256": "015cf3dfd79d5db6e34c9082e9e1ddf69cbd5e6ba4f7fde0ef3bf4d2656a475c"
     }
   }
 }
