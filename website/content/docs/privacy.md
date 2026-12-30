@@ -22,6 +22,7 @@ api.koalaclient.net shows who plays Koala Client and who wears which cosmetic.
 
 - Mojang confirms to it that the Minecraft account is yours. Your password and Minecraft token are never sent to it.
 - While you play, it knows that your account is using Koala Client. That is kept in memory only, and forgotten within about 12 minutes of closing the game.
+- When you sign in, it also remembers your account ID and name, and later whether you hid your cosmetics. As long as nothing else is kept about you, that is in memory only, and gone when the service is restarted.
 - Near other players, your game sends it their account IDs to ask who uses Koala Client and what they wear. It isn't told which server you are on.
 - Anyone can ask it whether an account is using Koala Client now, and what it wears.
 
@@ -30,6 +31,12 @@ To stay hidden, turn off **Show me as Koala Client** in the Koala Client setting
 ## If you own a cosmetic
 
 Then the service keeps your Minecraft account ID, your player name, what you own and wear, and when and why you got it. For a free Koala Buddy it also keeps your Discord user ID and the name of your ticket, so that everyone gets one. This is kept as long as you own the cosmetic, with copies as backups. It keeps no e-mail address, internet address or payment data.
+
+## While cosmetics are free to try
+
+For a limited time, anyone may wear some cosmetics without owning them. If you only look at them, nothing about you is written down. If you put one on, the service keeps your Minecraft account ID, your player name, which of them you wear and whether you hid them. That is removed within about a day after the try-out ends, or after you take them all off. If you own a cosmetic too, the section above still applies.
+
+The service also makes backup copies of what it keeps. Its daily copies are deleted after about a week. A copy that is made before an update or a repair may be kept longer.
 
 ## Discord
 
