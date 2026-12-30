@@ -1,5 +1,22 @@
 # koala-admin: Leaves, cosmetics, the beta reward and the store
 
+## The easy way: the window
+
+Double-click **Koala Admin** on the desktop. It has everything most days need:
+
+- **Players**: type a Minecraft name, or click someone. Give or take Leaves, give or take back a cosmetic, make
+  someone a beta player, and undo a line of the history.
+- **Store**: start or stop selling something.
+- **Activity**: what was changed, when and why, and whether all balances add up.
+
+Every change is shown first (who, before, after) and happens at "Yes, do it", once. The window is for this
+computer only: it listens on 127.0.0.1, needs a word that is new at each start, and ends when it is closed. It
+works on the test store; the real one isn't online yet. The test store needn't be running.
+
+To put it on the desktop (again): `powershell -ExecutionPolicy Bypass -File api\koala-admin-shortcut.ps1`
+
+If it doesn't open, `node api\koala-admin-app.ts` in a terminal says why. The commands below do the same and more.
+
 The administrator's tool. Nothing of it is in the game, the launcher or the website, and it holds no key and no password.
 
 In PowerShell, in the folder `koala-leaves`:

@@ -29,6 +29,7 @@ import type { Line } from "./wallet.ts";
 export const HELP = `koala-admin --env development|production <command>
 
 Look:
+  player list                        everyone the service knows, the newest first
   player inspect <player>            who it is, their Leaves, cosmetics and rewards
   leaves balance <player>
   inventory <player>                 what they own, why, and what they wear
@@ -42,7 +43,7 @@ Look:
 Change (each needs --reason "why"):
   leaves grant <player> <amount>
   leaves remove <player> <amount>
-  cosmetic grant <player> <item>
+  cosmetic grant <player> <item>     a product's name gives all of its parts
   cosmetic revoke <player> <item>    a grant or reward; for a purchase, reverse its transaction
   beta grant <player>
   beta revoke <player>               while they haven't taken it
@@ -58,7 +59,7 @@ Change (each needs --reason "why"):
   --again     the same grant once more within ten minutes, on purpose
   --key NAME  a name for this change: with the same one it happens once`;
 
-const LOOKS = ["player inspect", "leaves balance", "inventory", "transactions", "transaction", "store list", "beta list", "audit", "reconcile"];
+const LOOKS = ["player list", "player inspect", "leaves balance", "inventory", "transactions", "transaction", "store list", "beta list", "audit", "reconcile"];
 const CHANGES = ["leaves grant", "leaves remove", "cosmetic grant", "cosmetic revoke", "beta grant", "beta revoke", "beta import", "store enable", "store disable", "reverse"];
 const FLAGS = ["dry-run", "yes", "json", "again"];
 const VALUES = ["env", "reason", "key", "expect", "operator"];
@@ -67,7 +68,7 @@ const TWICE_MS = 10 * 60_000;
 type Asked = { command: string; args: string[]; flags: Set<string>; values: Record<string, string> };
 /** `text` for people, `data` for programs. `expect`: the accounts it means, so that what was shown is what is done. */
 export type Answer = { text: string; data: object; expect?: string; nothing?: boolean };
-class Wrong extends Error {}
+export class Wrong extends Error {}
 
 export const leaves = (n: number) => `${n.toLocaleString("en-US")} ${Math.abs(n) === 1 ? "Leaf" : "Leaves"}`;
 const when = (at: unknown) => new Date(Number(at)).toISOString().slice(0, 16).replace("T", " ");
@@ -130,7 +131,7 @@ export async function koalaAdmin(list: string[], env: NodeJS.ProcessEnv, input =
   }
 }
 
-type Player = { uuid: string; name: string | null; made: boolean };
+type Player = { uuid: string; name: string | null; made: boolean; skin: string | null };
 
 class Tool {
   readonly db: Database;
@@ -156,7 +157,7 @@ class Tool {
     const isUuid = /^[0-9a-f]{32}$/.test(uuid);
     if (!isUuid && !NAME.test(said)) throw new Wrong(`${said} is no Minecraft name and no UUID.`);
     const [here] = isUuid ? this.db.all("SELECT name FROM players WHERE uuid = ?", uuid) : [];
-    let found: { uuid: string; name: string } | null = null;
+    let found: { uuid: string; name: string; skin: string | null } | null = null;
     try {
       found = await (isUuid ? this.shop.names.account(uuid) : this.shop.names.find(said));
     } catch (error) {
@@ -164,7 +165,7 @@ class Tool {
       if (!here) throw new Wrong(`Mojang doesn't answer now, so ${said} can't be checked. Nothing was done.`);
     }
     if (!found && !here) throw new Wrong(`There is no Minecraft account ${said}.`);
-    const player = { uuid: found?.uuid ?? uuid, name: found?.name ?? (here?.name as string | null) ?? null, made: (found?.uuid ?? uuid)[12] === "3" };
+    const player = { uuid: found?.uuid ?? uuid, name: found?.name ?? (here?.name as string | null) ?? null, made: (found?.uuid ?? uuid)[12] === "3", skin: found?.skin ?? null };
     const { expect } = this.asked.values;
     if (expect && !expect.split(",").includes(player.uuid)) throw new Wrong(`${said} is another account than the one that was shown. Nothing was done.`);
     return player;
@@ -187,9 +188,18 @@ class Tool {
     return id;
   }
 
+  /** A product stands for everything in it: one for each shoulder, say. */
+  parts(id: string) {
+    return [...new Set(this.content.products.get(id)?.cosmetics ?? [id])];
+  }
+
   async run(): Promise<Answer> {
     const { command } = this.asked;
     switch (command) {
+      case "player list": {
+        const list = this.db.all("SELECT p.uuid, p.name, coalesce(w.balance, 0) AS balance, (SELECT count(*) FROM owned o WHERE o.uuid = p.uuid) AS owned FROM players p LEFT JOIN wallets w USING (uuid) ORDER BY p.rowid DESC LIMIT 500");
+        return { text: list.map((p) => `  ${String(p.name ?? "?").padEnd(16)}  ${p.uuid}  ${leaves(Number(p.balance)).padStart(16)}  owns ${p.owned}`).join("\n") || "Nobody yet.", data: { players: list } };
+      }
       case "player inspect": return this.inspect();
       case "leaves balance": {
         const p = await this.player();
@@ -211,10 +221,11 @@ class Tool {
       case "leaves remove": return this.change(command === "leaves grant" ? 1 : -1);
       case "cosmetic grant": {
         const [p, id] = [await this.player(), this.item()];
-        if (!(await this.content.ready(id))) throw new Wrong(`${id} isn't in the released content, or its file isn't right.`);
-        const had = this.shop.wallet && this.cosmetics.ownership.owns(p.uuid, id);
+        const parts = this.parts(id);
+        for (const part of parts) if (!(await this.content.ready(part))) throw new Wrong(`${part} isn't in the released content, or its file isn't right.`);
+        const had = parts.every((part) => this.cosmetics.ownership.owns(p.uuid, part));
         const done = this.db.whole(() => {
-          const given = this.cosmetics.ownership.grant(p.uuid, id, this.who, p.name ?? undefined);
+          const given = parts.map((part) => this.cosmetics.ownership.grant(p.uuid, part, this.who, p.name ?? undefined)).includes(true);
           if (given) this.log("cosmetic grant", p.uuid, id);
           if (given && !had) this.shop.notify(p.uuid, "grant", id);
           return given;
@@ -224,12 +235,13 @@ class Tool {
       case "cosmetic revoke": {
         const [p, id] = [await this.player(), this.item()];
         const { ownership } = this.cosmetics;
+        const parts = this.parts(id);
         const done = this.db.whole(() => {
-          const gone = ownership.revoke(p.uuid, id, this.who);
+          const gone = parts.map((part) => ownership.revoke(p.uuid, part, this.who)).includes(true);
           if (gone) this.log("cosmetic revoke", p.uuid, id);
           return gone;
         });
-        const left = ownership.reasons(p.uuid, id).map((r) => r.ref);
+        const left = [...new Set(parts.flatMap((part) => ownership.reasons(p.uuid, part)).map((r) => r.ref || r.source))];
         return this.said(p, done, `${done ? `Taken back: ${id}` : `There is no grant of ${id} to take back`}${left.length ? `. They still own it by ${left.join(", ")}: reverse that transaction to take it` : ""}`, { cosmetic: id });
       }
       case "beta grant":
@@ -382,7 +394,7 @@ const row = (l: Line) => `  ${when(l.at)}  ${`${l.delta > 0 ? "+" : ""}${l.delta
 const read = (file: string) => Object.fromEntries((existsSync(file) ? readFileSync(file, "utf8") : "").split(/\r?\n/).map((l) => /^\s*(\w+)\s*=\s*(.*?)\s*$/.exec(l)).filter((m) => m !== null).map((m) => [m[1], m[2]]));
 
 /** Runs it for `environment`: here, or on the service's machine. */
-async function where(environment: string, list: string[], input: string): Promise<Answer> {
+export async function where(environment: string, list: string[], input: string): Promise<Answer> {
   const here = import.meta.dirname;
   if (process.env.KOALA_API_DATA) return koalaAdmin(list, process.env, input);
   if (environment === "development") {
@@ -403,6 +415,9 @@ async function where(environment: string, list: string[], input: string): Promis
   return { text, expect, nothing, data };
 }
 
+/** Who sits here, for the record. */
+export const whoami = () => `${userInfo().username}@${hostname()}`.replace(/[^\w.@ -]/g, "").slice(0, 60);
+
 async function main() {
   const list = process.argv.slice(2);
   if (!list.length || list[0] === "help" || list.includes("--help")) return console.log(HELP);
@@ -414,7 +429,7 @@ async function main() {
     if (!args[0]) throw new Wrong("Which file?");
     input = readFileSync(args[0] === "-" ? 0 : args[0], "utf8");
   }
-  const operator = values.operator ? [] : ["--operator", `${userInfo().username}@${hostname()}`.replace(/[^\w.@ -]/g, "")];
+  const operator = values.operator ? [] : ["--operator", whoami()];
   const show = (a: Answer) => console.log(flags.has("json") ? JSON.stringify({ environment, ...a.data, text: a.text, expect: a.expect, nothing: a.nothing }) : a.text);
   const plain = [...list, ...operator];
   if (!CHANGES.includes(command) || flags.has("dry-run") || flags.has("yes")) {

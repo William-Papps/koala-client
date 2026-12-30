@@ -103,7 +103,7 @@ export class Shop {
   }
 
   offers() {
-    return [...this.#content.products.values()].map((p) => ({ product: p.id, name: p.name, state: p.state ?? "coming_soon", ...priceOf(p), giftable: p.giftable === true, onSale: this.#offer(p.id) !== null }));
+    return [...this.#content.products.values()].map((p) => ({ product: p.id, name: p.name, cosmetics: p.cosmetics ?? [], state: p.state ?? "coming_soon", ...priceOf(p), giftable: p.giftable === true, onSale: this.#offer(p.id) !== null }));
   }
 
   // ----- Buying and giving -----
