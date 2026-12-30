@@ -4,7 +4,7 @@ Cosmetics are things to look at. They never change how the game plays.
 
 ## Claim your free Koala Buddy
 
-During the beta, every player can have one Koala Buddy for free. The first testers can claim theirs now; the channel opens for everyone after that.
+During the beta, every player can have one Koala Buddy for free.
 
 1. Install Koala Client and sign in with your Minecraft account.
 2. Open **Wardrobe** in the launcher and copy your **beta claim code**.

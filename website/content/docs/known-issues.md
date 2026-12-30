@@ -4,7 +4,7 @@ This is an early beta. These are the limits we know about.
 
 ## Not tested yet
 
-- **Installing on many different PCs.** The first testers are trying that now. If the installer fails for you, please [send us its log](/download#bugs).
+- **Installing on many different PCs.** So far it has been installed on very few. If the installer fails for you, please [send us its log](/download#bugs).
 - **Other hardware.** It has been played on one PC with an NVIDIA card. AMD and Intel graphics, laptops and Windows 10 may work, or may not.
 - **Many players at once.** Big public servers have not been tried much. Some won't allow Koala Client at all: see [Playing on servers](/docs/servers).
 - **Switching accounts inside the game.** It is new. If it goes wrong, close the game and choose the account in the launcher.

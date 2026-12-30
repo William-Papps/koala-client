@@ -102,7 +102,7 @@ export default function Home() {
                 Join the Discord
               </a>
               <p className="mt-5 max-w-[52ch] text-sm leading-relaxed text-muted">
-                The first testers can claim theirs now. The claim channel opens for everyone once they have confirmed that the beta installs well. Free during the beta, one for each Minecraft account and each Discord account, handed out by a person, so it can take a while. It stays yours after a reinstall. It will be sold in the store later; only getting it free is limited to the beta.
+                Free during the beta, one for each Minecraft account and each Discord account, handed out by a person, so it can take a while. It stays yours after a reinstall. It will be sold in the store later; only getting it free is limited to the beta.
               </p>
             </div>
           </div>

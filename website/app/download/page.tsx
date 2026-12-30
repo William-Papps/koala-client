@@ -52,7 +52,7 @@ export default function DownloadPage() {
         <div>
           <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Download the beta</h1>
           <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-white/75">
-            This is an early version, and our first testers are trying it right now. You will run into bugs, so keep a copy of worlds you care about. You need your own copy of Minecraft: Java Edition.
+            This is an early version. You will run into bugs, so keep a copy of worlds you care about. You need your own copy of Minecraft: Java Edition.
           </p>
           <a href={setup.url} className="mt-8 inline-flex h-14 items-center gap-3 rounded-xl bg-sakura px-7 text-lg font-medium text-background transition-colors hover:bg-[#f9c2da]">
             Download for Windows <span className="text-base font-normal opacity-75">{setup.size}</span>
