@@ -2,34 +2,41 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 5,
-  "version": "0.1.0-beta.3",
+  "build": 6,
+  "version": "0.1.0-beta.4",
   "notes": [
-    "Signing in works again when Windows Credential Manager is full (Windows error 8)."
+    "Better protection from harmful servers, packs and worlds. Please update before you join servers you don't know."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
-      "size": 78995456,
-      "sha256": "e9e75936392c9161c48a77b1c5233dc2113d07921e92d905876dd9286c077640",
+      "size": 79205888,
+      "sha256": "3090e38c5724ec31e7fece4390f3e677d8bceb1181be989331dc9b0b4d0a9edd",
       "whole": {
-        "sha256": "d2921614214516c8e72054544ef2108d8dad64d437ab883e860a6f16b725ef49",
-        "size": 31496788
+        "sha256": "7f57073bd2097afd73ac9cbeaa19dfbe07107d7c5cb0d49bb41086997fa64889",
+        "size": 31582699
       },
       "patches": [
         {
+          "from": "e9e75936392c9161c48a77b1c5233dc2113d07921e92d905876dd9286c077640",
+          "object": {
+            "sha256": "fdbe3d28be4c1be5178055efca02ac2951d794ed6ea66e4e9dbc2324be44aab3",
+            "size": 3629681
+          }
+        },
+        {
           "from": "e00821dfd046f84a3f5f52aa322b35081fb928259379be3f89d9b3497e5fa65d",
           "object": {
-            "sha256": "31e1c2ab3a8480d918c1ef6590599a1d553aff4332907c93cae9ac0f4fcc3fc9",
-            "size": 2736379
+            "sha256": "f18077fe2f86b9eee50cbc9ae474c021b3346ca7194f9b4b960c0af17975c5bb",
+            "size": 3749957
           }
         },
         {
           "from": "8b177f58df99e6695dd662506dae99e748b50fa2dbbdc6eff766a6cee0b8ef4e",
           "object": {
-            "sha256": "609a7579bd880d392be255808beefb4c62a62c00828c73fcfe339f25428552d7",
-            "size": 2736380
+            "sha256": "e865ae0d7bde9258c60e106fa0293bdff61c9967b9fc4f5c66a623db8bfd6bbd",
+            "size": 3749956
           }
         }
       ]
@@ -37,25 +44,32 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 110864622,
-      "sha256": "b3a5dce67bc2ddb9eb4414d443d755144ca56240b46e0898a923e9e2d66ed057",
+      "size": 110962063,
+      "sha256": "6252f1ea82fe396c199e093b91e376b2fb24e71b375e46e35137b595ca9b32b6",
       "whole": {
-        "sha256": "5fc733f2dffd899ccb66fee2e966301f81ae53c38dc2529d782486772169543a",
-        "size": 47420410
+        "sha256": "fd74f400629ced268a489ee00a6a518b94cc74fdbc0fa601c996ba02349b4fb9",
+        "size": 47460540
       },
       "patches": [
         {
+          "from": "b3a5dce67bc2ddb9eb4414d443d755144ca56240b46e0898a923e9e2d66ed057",
+          "object": {
+            "sha256": "5d7504de9cf738d73f277f9c2f5c7c983cb62f2316810005cfe9cc7442b933b4",
+            "size": 5149760
+          }
+        },
+        {
           "from": "b6b5cd5afea65ec07ebe2df9611a353ec70e3a043c8793d7fe225980e2733603",
           "object": {
-            "sha256": "99fbcb48c8b00838c16d63ae7a88a5e1256a7834729f98d0b6021423862774b6",
-            "size": 1748658
+            "sha256": "16c0c44267ab766b27b7e56cdad0dafbb9f8616a2d39f9f69e3c9f81dc88b609",
+            "size": 5223308
           }
         },
         {
           "from": "319132bd2bc1b30bac9f35ba6afcb512dc1ea04251e78e98ccfb31f9c2f0c776",
           "object": {
-            "sha256": "d36b3e92f4535f9103f9a58b6067cd7d52ff96ee5db41fa95a8e67862ff02c49",
-            "size": 2241059
+            "sha256": "b1810c19d14346fa397d23b7fe138587f5c4c850af330feb76ae4b5413f4c58d",
+            "size": 5214220
           }
         }
       ]
@@ -74,11 +88,11 @@
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "part": "other",
-      "size": 23921,
-      "sha256": "be3f0c3b416f53956576a6c9cebb3dc1b1486e47cc25f5891fa024fbec03910e",
+      "size": 155438,
+      "sha256": "f4516cafaae5acbc467755c5f2fb57d2d0d098b5f85fe4f3a3a024c633b0e55e",
       "whole": {
-        "sha256": "dbe846cb82ed7474b68f238b39331e8cd7a96193ee0962ce2c7699586c03fa5b",
-        "size": 7944
+        "sha256": "d73782933cc73518181335a29b2cd07bc0f58f36664c1b30416f72dccf6e50d7",
+        "size": 36563
       },
       "patches": []
     }
