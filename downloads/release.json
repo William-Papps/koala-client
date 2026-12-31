@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0-beta.4",
-  "tag": "v0.1.0-beta.4",
-  "build": 6,
-  "date": "2026-12-31",
-  "setup": "Koala-Client-Setup-0.1.0-beta.4.exe",
+  "version": "0.1.0-beta.5",
+  "tag": "v0.1.0-beta.5",
+  "build": 7,
+  "date": "2027-01-01",
+  "setup": "Koala-Client-Setup-0.1.0-beta.5.exe",
   "files": {
     "Koala-Client-Setup-0.1.0-beta.1.exe": {
       "tag": "v0.1.0-beta.1",
@@ -139,6 +139,61 @@
       "tag": "v0.1.0-beta.4",
       "size": 36563,
       "sha256": "d73782933cc73518181335a29b2cd07bc0f58f36664c1b30416f72dccf6e50d7"
+    },
+    "Koala-Client-Setup-0.1.0-beta.5.exe": {
+      "tag": "v0.1.0-beta.5",
+      "size": 52781219,
+      "sha256": "7b09c81650f61316e31d8314ed1084cbfc5bb0e03c059f82d65e6d06c5d32292"
+    },
+    "updates/objects/bd113b61daa0c35ae3f0ad35a121e4a6ab98b5520003ce46db08aa3e78abf392": {
+      "tag": "v0.1.0-beta.5",
+      "size": 21388508,
+      "sha256": "bd113b61daa0c35ae3f0ad35a121e4a6ab98b5520003ce46db08aa3e78abf392"
+    },
+    "updates/objects/5f472f948a2b9ab19fe1ebb1479c6792a031cb4a40c1d3da6ef996f3588b45ed": {
+      "tag": "v0.1.0-beta.5",
+      "size": 3599736,
+      "sha256": "5f472f948a2b9ab19fe1ebb1479c6792a031cb4a40c1d3da6ef996f3588b45ed"
+    },
+    "updates/objects/6dc226aa886b60bef7c6b036f2bebc05367036cd69089368adba7c2541b6da39": {
+      "tag": "v0.1.0-beta.5",
+      "size": 3761890,
+      "sha256": "6dc226aa886b60bef7c6b036f2bebc05367036cd69089368adba7c2541b6da39"
+    },
+    "updates/objects/35d6dd52777ee52efffc357953a3de33c7211ef727fd673cda86fd61e5585737": {
+      "tag": "v0.1.0-beta.5",
+      "size": 3771702,
+      "sha256": "35d6dd52777ee52efffc357953a3de33c7211ef727fd673cda86fd61e5585737"
+    },
+    "updates/objects/cc4002e2a7094c433bbf3150f995c5f0286af47c790a8bc89a571a497958e296": {
+      "tag": "v0.1.0-beta.5",
+      "size": 47919807,
+      "sha256": "cc4002e2a7094c433bbf3150f995c5f0286af47c790a8bc89a571a497958e296"
+    },
+    "updates/objects/a3ac46926fc49359e43ab1e3a56304d08d620cd5e0a46ceb5624701f744db9e0": {
+      "tag": "v0.1.0-beta.5",
+      "size": 6040430,
+      "sha256": "a3ac46926fc49359e43ab1e3a56304d08d620cd5e0a46ceb5624701f744db9e0"
+    },
+    "updates/objects/e9ac03e7fc68190eb4009596e2fe8fa19aecd9c183b737bbc32e845d43d4a3bc": {
+      "tag": "v0.1.0-beta.5",
+      "size": 7056305,
+      "sha256": "e9ac03e7fc68190eb4009596e2fe8fa19aecd9c183b737bbc32e845d43d4a3bc"
+    },
+    "updates/objects/6667141e4a74af41e650f070a229ff08e2002ebf091cbb36631fd53c1bc95357": {
+      "tag": "v0.1.0-beta.5",
+      "size": 7087760,
+      "sha256": "6667141e4a74af41e650f070a229ff08e2002ebf091cbb36631fd53c1bc95357"
+    },
+    "updates/objects/3e7abb096804c007ebfde492a51a81279c825592e65e1abd383559d5a580e73e": {
+      "tag": "v0.1.0-beta.5",
+      "size": 36349,
+      "sha256": "3e7abb096804c007ebfde492a51a81279c825592e65e1abd383559d5a580e73e"
+    },
+    "updates/objects/f016ea580f99abac50d393103bc30ef8fad051efc8d0b3673a594bc243e197a2": {
+      "tag": "v0.1.0-beta.5",
+      "size": 592,
+      "sha256": "f016ea580f99abac50d393103bc30ef8fad051efc8d0b3673a594bc243e197a2"
     }
   }
 }

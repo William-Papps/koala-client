@@ -2,41 +2,41 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 6,
-  "version": "0.1.0-beta.4",
+  "build": 7,
+  "version": "0.1.0-beta.5",
   "notes": [
-    "Better protection from harmful servers, packs and worlds. Please update before you join servers you don't know."
+    "New menus, armor that you can hide over your cosmetics, fixes for servers, and more protection from servers that try to freeze your game."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
-      "size": 79205888,
-      "sha256": "3090e38c5724ec31e7fece4390f3e677d8bceb1181be989331dc9b0b4d0a9edd",
+      "size": 49914880,
+      "sha256": "3711e13cab590c2881d39c8e87ad65d1af79ac709faf35145a373fc92bd541c3",
       "whole": {
-        "sha256": "7f57073bd2097afd73ac9cbeaa19dfbe07107d7c5cb0d49bb41086997fa64889",
-        "size": 31582699
+        "sha256": "bd113b61daa0c35ae3f0ad35a121e4a6ab98b5520003ce46db08aa3e78abf392",
+        "size": 21388508
       },
       "patches": [
         {
+          "from": "3090e38c5724ec31e7fece4390f3e677d8bceb1181be989331dc9b0b4d0a9edd",
+          "object": {
+            "sha256": "5f472f948a2b9ab19fe1ebb1479c6792a031cb4a40c1d3da6ef996f3588b45ed",
+            "size": 3599736
+          }
+        },
+        {
           "from": "e9e75936392c9161c48a77b1c5233dc2113d07921e92d905876dd9286c077640",
           "object": {
-            "sha256": "fdbe3d28be4c1be5178055efca02ac2951d794ed6ea66e4e9dbc2324be44aab3",
-            "size": 3629681
+            "sha256": "6dc226aa886b60bef7c6b036f2bebc05367036cd69089368adba7c2541b6da39",
+            "size": 3761890
           }
         },
         {
           "from": "e00821dfd046f84a3f5f52aa322b35081fb928259379be3f89d9b3497e5fa65d",
           "object": {
-            "sha256": "f18077fe2f86b9eee50cbc9ae474c021b3346ca7194f9b4b960c0af17975c5bb",
-            "size": 3749957
-          }
-        },
-        {
-          "from": "8b177f58df99e6695dd662506dae99e748b50fa2dbbdc6eff766a6cee0b8ef4e",
-          "object": {
-            "sha256": "e865ae0d7bde9258c60e106fa0293bdff61c9967b9fc4f5c66a623db8bfd6bbd",
-            "size": 3749956
+            "sha256": "35d6dd52777ee52efffc357953a3de33c7211ef727fd673cda86fd61e5585737",
+            "size": 3771702
           }
         }
       ]
@@ -44,32 +44,32 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 110962063,
-      "sha256": "6252f1ea82fe396c199e093b91e376b2fb24e71b375e46e35137b595ca9b32b6",
+      "size": 112159692,
+      "sha256": "5cde6f532e70172ea9dc7b50058b37682c98e4dea0c25bea95ce97292b567821",
       "whole": {
-        "sha256": "fd74f400629ced268a489ee00a6a518b94cc74fdbc0fa601c996ba02349b4fb9",
-        "size": 47460540
+        "sha256": "cc4002e2a7094c433bbf3150f995c5f0286af47c790a8bc89a571a497958e296",
+        "size": 47919807
       },
       "patches": [
         {
+          "from": "6252f1ea82fe396c199e093b91e376b2fb24e71b375e46e35137b595ca9b32b6",
+          "object": {
+            "sha256": "a3ac46926fc49359e43ab1e3a56304d08d620cd5e0a46ceb5624701f744db9e0",
+            "size": 6040430
+          }
+        },
+        {
           "from": "b3a5dce67bc2ddb9eb4414d443d755144ca56240b46e0898a923e9e2d66ed057",
           "object": {
-            "sha256": "5d7504de9cf738d73f277f9c2f5c7c983cb62f2316810005cfe9cc7442b933b4",
-            "size": 5149760
+            "sha256": "e9ac03e7fc68190eb4009596e2fe8fa19aecd9c183b737bbc32e845d43d4a3bc",
+            "size": 7056305
           }
         },
         {
           "from": "b6b5cd5afea65ec07ebe2df9611a353ec70e3a043c8793d7fe225980e2733603",
           "object": {
-            "sha256": "16c0c44267ab766b27b7e56cdad0dafbb9f8616a2d39f9f69e3c9f81dc88b609",
-            "size": 5223308
-          }
-        },
-        {
-          "from": "319132bd2bc1b30bac9f35ba6afcb512dc1ea04251e78e98ccfb31f9c2f0c776",
-          "object": {
-            "sha256": "b1810c19d14346fa397d23b7fe138587f5c4c850af330feb76ae4b5413f4c58d",
-            "size": 5214220
+            "sha256": "6667141e4a74af41e650f070a229ff08e2002ebf091cbb36631fd53c1bc95357",
+            "size": 7087760
           }
         }
       ]
@@ -88,13 +88,21 @@
     {
       "path": "THIRD_PARTY_NOTICES.md",
       "part": "other",
-      "size": 155438,
-      "sha256": "f4516cafaae5acbc467755c5f2fb57d2d0d098b5f85fe4f3a3a024c633b0e55e",
+      "size": 154070,
+      "sha256": "3fc08be11379be2dfd10f91cc33afedc30a0039592e00d99a12aecc782891e07",
       "whole": {
-        "sha256": "d73782933cc73518181335a29b2cd07bc0f58f36664c1b30416f72dccf6e50d7",
-        "size": 36563
+        "sha256": "3e7abb096804c007ebfde492a51a81279c825592e65e1abd383559d5a580e73e",
+        "size": 36349
       },
-      "patches": []
+      "patches": [
+        {
+          "from": "f4516cafaae5acbc467755c5f2fb57d2d0d098b5f85fe4f3a3a024c633b0e55e",
+          "object": {
+            "sha256": "f016ea580f99abac50d393103bc30ef8fad051efc8d0b3673a594bc243e197a2",
+            "size": 592
+          }
+        }
+      ]
     }
   ]
 }
