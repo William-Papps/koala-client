@@ -4,13 +4,12 @@ Koala Client is not the normal game, and each server decides which clients it al
 
 ## What to ask the staff
 
-> Hi! Is Koala Client allowed here? It's a Minecraft: Java Edition client written in Rust, not a modded Java game. It has a HUD, zoom and themes, and no cheats.
+> Hi! Is Koala Client allowed here? It's a Minecraft: Java Edition client written in Rust, not a modded Java game. It has a HUD and themes, and no cheats.
 
 ## Extras some servers ban
 
 | Extra | Why it can be a problem |
 | --- | --- |
-| Minimap | Can show more of the map than you have seen |
 | Fullbright | Lets you see in the dark |
 | Reach display | Shows how far away your last hit was |
 

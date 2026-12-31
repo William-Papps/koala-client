@@ -1,6 +1,6 @@
 import { pageMetadata } from "@/components/site";
 
-export const metadata = pageMetadata("Change log · Koala Client", "Every change to Koala Client, newest first.", "/changelog");
+export const metadata = pageMetadata("Change log · Koala Client", "Changes to Koala Client, newest first.", "/changelog");
 
 const REPO = "William-Papps/koala-client";
 
@@ -33,7 +33,7 @@ export default async function ChangelogPage() {
   return (
     <main className="mx-auto w-full max-w-3xl flex-1 px-6 pt-32 pb-24">
       <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Change log</h1>
-      <p className="mt-5 text-lg leading-relaxed text-white/75">Every change to Koala Client, newest first.</p>
+      <p className="mt-5 text-lg leading-relaxed text-white/75">Changes to Koala Client, newest first.</p>
 
       {releases && releases.length > 0 && (
         <section className="mt-12">

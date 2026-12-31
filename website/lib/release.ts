@@ -14,7 +14,7 @@ export function installer(): Installer | null {
   const [number, beta] = release.version.split("-beta.");
   return {
     version: release.version,
-    name: beta ? `Beta ${number}${beta === "1" ? "" : `, update ${beta}`}` : number,
+    name: beta ? `Beta ${beta}` : number,
     date: release.date,
     day: new Date(release.date).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }),
     file: release.setup,

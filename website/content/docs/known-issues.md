@@ -15,7 +15,8 @@ This is an early beta. These are the limits we know about.
 - Fabric, Forge and other Java mods don't run.
 - Windows warns about the installer, because it isn't signed with a paid certificate. The [download page](/download#windows-warning) explains it.
 - Reloading a resource pack that has changed can freeze the game for a moment.
-- Cosmetics are off in singleplayer until you switch them on in the Wardrobe. Players without Koala Client never see them.
+- There is no zoom yet.
+- Cosmetics are off in singleplayer until you [switch them on](/docs/cosmetics). Players without Koala Client never see them.
 - The store isn't open. Nothing can be bought.
 
 Found something else? [Tell us](/download#bugs).

@@ -8,8 +8,8 @@ export const DISCORD_URL = "https://discord.koalaclient.net";
 export const STATUS_URL = "https://status.koalaclient.net";
 export const SITE_NAME = "Koala Client";
 export const MC_VERSION = "26.3";
-export const SITE_TITLE = "Koala Client: a cosy Minecraft: Java Edition client in Rust";
-export const SITE_DESCRIPTION = `A Minecraft: Java Edition ${MC_VERSION} client written in Rust, with the HUD, zoom and themes built in.`;
+export const SITE_TITLE = "Koala Client: a cozy Minecraft: Java Edition client in Rust";
+export const SITE_DESCRIPTION = `A Minecraft: Java Edition ${MC_VERSION} client written in Rust, with the HUD and themes built in.`;
 export const NOT_OFFICIAL = "NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.";
 
 export function pageMetadata(title: string, description: string, path: string): Metadata {

@@ -11,17 +11,17 @@ const FEATURES = [
   {
     title: "On your screen",
     text: "Drag each piece where you want it, resize it, or leave it off.",
-    items: ["FPS and ping", "Keystrokes and CPS", "Coordinates", "Armour durability", "Potion timers", "Held item", "Clock", "Combo counter"],
+    items: ["FPS and ping", "Keystrokes and CPS", "Coordinates", "Armor durability", "Potion timers", "Held item", "Clock", "Combo counter"],
   },
   {
     title: "In the fight",
     text: "Small changes that make things easier to see.",
-    items: ["Custom crosshair", "Hit colour", "Block outline", "Zoom"],
+    items: ["Custom crosshair", "Hit color", "Block outline", "Low fire"],
   },
   {
     title: "Out exploring",
-    text: "Some servers don't allow these three, so check their rules first.",
-    items: ["Minimap", "Fullbright", "Dynamic lights"],
+    text: "Some servers don't allow extras like these, so check their rules first.",
+    items: ["Fullbright", "Dynamic lights", "Clear water"],
   },
 ];
 
@@ -44,7 +44,7 @@ export default function Home() {
             Minecraft, but comfy.
           </h1>
           <p className="rise mt-6 max-w-[34ch] text-lg leading-relaxed text-white/75" style={delay(80)}>
-            A Minecraft: Java Edition client written in Rust. Your HUD, zoom and themes are already inside.
+            A Minecraft: Java Edition client written in Rust. Your HUD and themes are already inside.
           </p>
           <div className="rise mt-9 flex flex-wrap items-center gap-3" style={delay(160)}>
             <Link href={setup ? "/download" : "/#features"} className="inline-flex h-12 items-center rounded-xl bg-sakura px-6 font-medium text-background transition-colors hover:bg-[#f9c2da]">
@@ -63,7 +63,7 @@ export default function Home() {
       <section id="features" className="scroll-mt-16 bg-plum">
         <div className="mx-auto w-full max-w-6xl px-6 py-20 lg:px-10 lg:py-28">
           <h2 className="text-[clamp(2rem,4vw,3rem)] text-balance leading-[1.08] font-semibold tracking-[-0.03em]">Everything starts switched off</h2>
-          <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-white/75">Turn on the parts you like. There are no mods to install and nothing you didn&apos;t ask for on your screen.</p>
+          <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-white/75">Press Right Shift in the game and turn on the parts you like. Nothing to install, and nothing on your screen you didn&apos;t ask for.</p>
           <div className="mt-14 grid gap-12 md:grid-cols-3 md:gap-10">
             {FEATURES.map((group) => (
               <div key={group.title}>
@@ -93,7 +93,7 @@ export default function Home() {
               </p>
               <ol className="mt-6 max-w-[46ch] space-y-3 text-white/85">
                 <li>1. Install the beta and sign in.</li>
-                <li>2. Copy your claim code from the launcher&apos;s Wardrobe.</li>
+                <li>2. Copy your claim code: in the launcher, Store, then Your Leaves.</li>
                 <li>
                   3. Press <strong className="font-medium">Claim Koala Buddy</strong> in #beta-rewards on Discord.
                 </li>
