@@ -10,7 +10,11 @@ It sets no cookies, has no accounts and loads nothing from other companies. Clou
 
 You sign in with Microsoft, on Microsoft's page. The sign-in is kept on your PC, in Windows' own Credential Manager. The launcher and the game talk to Microsoft and Mojang to check that your account owns Minecraft and to get the game's files, and to the servers you choose to join.
 
-Horizon's player counts, friends list, Discord status and performance sharing are not part of Koala Client. Logs and crash reports stay on your PC. We only see one if you send it to us. The report that the launcher makes for that leaves out chat, server addresses, sign-ins and the names of your accounts and your Windows user.
+Horizon's player counts, friends list and performance sharing are not part of Koala Client. Logs and crash reports stay on your PC. We only see one if you send it to us. The report that the launcher makes for that leaves out chat, server addresses, sign-ins and the names of your accounts and your Windows user.
+
+## Your status on Discord
+
+If Discord is open on your PC, the game tells it that you're playing Koala Client, whether you're in the menus, in singleplayer or in multiplayer, which dimension you're in, and since when. Discord shows this as your status. It never includes the name of your world or the address of a server. To turn it off, open the Koala menu with Right Shift and go to Mods, then Utility, then Discord Rich Presence.
 
 ## Updates and downloads
 

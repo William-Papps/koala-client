@@ -2,41 +2,41 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 10,
-  "version": "0.1.0-beta.6.2",
+  "build": 11,
+  "version": "0.1.0-beta.6.3",
   "notes": [
-    "The hit colour works with shader packs, and thin cosmetics show from both sides in the Locker and the Store."
+    "Discord shows that you play Koala Client, and the main menu has a new koala."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
       "size": 49874944,
-      "sha256": "dbf0b093306ba78930349ebf4b4b686926c7a31c7067df96161d076fd6baf9ca",
+      "sha256": "dd4bdf38886f60968ece561783360bf361c84702d4c74afb2ac06a3c4e490b3c",
       "whole": {
-        "sha256": "1236af7b2905d29a36d0475e34eb1015ca8ae39f2974d4be9f320f4d8e79d0b1",
-        "size": 21373991
+        "sha256": "646db9b605da9304071f4600b6b79d0807d07054717cba587aed6249dcaea854",
+        "size": 21373967
       },
       "patches": [
         {
+          "from": "dbf0b093306ba78930349ebf4b4b686926c7a31c7067df96161d076fd6baf9ca",
+          "object": {
+            "sha256": "a29f49fc2064d16ad0c2c5d57967960bc76f1b52ffcee07734b3deb14f0aa49f",
+            "size": 48654
+          }
+        },
+        {
           "from": "5761212f20632fdf7705a2f53aee656ebd632330f17c9cbb27fe7d432811f87c",
           "object": {
-            "sha256": "6997a766c51ff99b638718142cd8ec15a36dce8178ec76c2c696de8e5382c613",
-            "size": 48615
+            "sha256": "f92efd21fb76a56ebb877280f9daac5bc709ea495dbd33623204d7fa3d0d86e9",
+            "size": 48654
           }
         },
         {
           "from": "69371be4df47cbb8ac8ec7e8023097bcff6bf5fa5e259bf75caee62b0a857f1d",
           "object": {
-            "sha256": "0e77acc1bfd95139943ebcd45cc964e05071e37dadcb8d770f51ac615a19c9f5",
-            "size": 566395
-          }
-        },
-        {
-          "from": "3711e13cab590c2881d39c8e87ad65d1af79ac709faf35145a373fc92bd541c3",
-          "object": {
-            "sha256": "d6288566469619b99ae58739945006607b170ac7c843bd53fa7a12e44285d67a",
-            "size": 1639824
+            "sha256": "72ff6314ed6232269c7a4b836e54422bdbaca03c77fff32dbf9468506f648041",
+            "size": 566465
           }
         }
       ]
@@ -44,32 +44,32 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 112425058,
-      "sha256": "81b1567240f44ba1cc5c6d2182f41ec0ef86a5b1aa274ee654ed7125668599e2",
+      "size": 107085106,
+      "sha256": "a6e9e31362e6af6ad84d5c4cde2b09fc1e4d727de2074f3cd09cbd423a9920a5",
       "whole": {
-        "sha256": "9069cb3446a47dda92f3df2c427cc7e0e7dc84574b8e9b3d9004a48e02b23578",
-        "size": 48037309
+        "sha256": "c480da8d7844b164bce2810eb3728117ad3491556c59acdc26b23869811ab315",
+        "size": 42641268
       },
       "patches": [
         {
+          "from": "81b1567240f44ba1cc5c6d2182f41ec0ef86a5b1aa274ee654ed7125668599e2",
+          "object": {
+            "sha256": "59e9ccec090561855dc7e03d6ae25ded81c8574a88207b941bcc04be08819016",
+            "size": 2903284
+          }
+        },
+        {
           "from": "e16191994ed4b2fd8bd37667df3be44eeae8018eb878e36cf80a51af4c7cbf91",
           "object": {
-            "sha256": "cbdb4f8c5cfe81bc72e389b2f0c06954250b5b87e3d06307a05c57dd21df525e",
-            "size": 2232045
+            "sha256": "97f1325f3a32ae8a22734dbd1e7507b92f70b7d4530f428998e7faadf4879473",
+            "size": 3245383
           }
         },
         {
           "from": "7e86d4253c662b3d3f9afcc114465e2b2bfecffb71dd08e9c5a490ab3332128e",
           "object": {
-            "sha256": "4662093f5acaf4607d77112459712930f1e132efbca9ce71e116f25357f08396",
-            "size": 2560313
-          }
-        },
-        {
-          "from": "5cde6f532e70172ea9dc7b50058b37682c98e4dea0c25bea95ce97292b567821",
-          "object": {
-            "sha256": "5ef4123666db3ee8e932cfe3da65c06202307c88f974d300a6713daffb387002",
-            "size": 5412742
+            "sha256": "4444201fa2696ebc7d9bdb4642066659569ddec539efb61bbb475451b6d0c8d7",
+            "size": 3564634
           }
         }
       ]
