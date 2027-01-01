@@ -31,8 +31,8 @@ export default function Home() {
     <main>
       <section className="relative isolate overflow-hidden">
         <Image
-          src="/media/scene.png"
-          alt="A pink koala asleep, hugging a lavender tree"
+          src="/media/front.webp"
+          alt="A player with Koala Buddy, a baby koala with a leaf on its head, waving from their shoulder"
           width={1480}
           height={1440}
           priority
@@ -44,7 +44,7 @@ export default function Home() {
             Minecraft, but comfy.
           </h1>
           <p className="rise mt-6 max-w-[34ch] text-lg leading-relaxed text-white/75" style={delay(80)}>
-            A Minecraft: Java Edition client written in Rust. Your HUD and themes are already inside.
+            A Minecraft: Java Edition client written in Rust. Your HUD, zoom and themes are already inside.
           </p>
           <div className="rise mt-9 flex flex-wrap items-center gap-3" style={delay(160)}>
             <Link href={setup ? "/download" : "/#features"} className="inline-flex h-12 items-center rounded-xl bg-sakura px-6 font-medium text-background transition-colors hover:bg-[#f9c2da]">
@@ -85,7 +85,7 @@ export default function Home() {
       {setup && (
         <section id="koala-buddy" className="scroll-mt-16">
           <div className="mx-auto grid w-full max-w-6xl items-center gap-12 px-6 py-20 md:grid-cols-2 lg:gap-16 lg:px-10 lg:py-28">
-            <Image src="/media/koala-buddy.webp" alt="Koala Buddy: a baby koala with a leaf on its head, waving from a player's shoulder" width={1000} height={1000} unoptimized className="h-auto w-full rounded-3xl" />
+            <Image src="/media/buddy-wave.webp" alt="Koala Buddy: a baby koala with a leaf on its head, waving from a player's shoulder" width={1000} height={1000} unoptimized className="h-auto w-full rounded-3xl" />
             <div>
               <h2 className="text-[clamp(2rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em] text-balance">Beta players get a Koala Buddy</h2>
               <p className="mt-4 max-w-[46ch] text-lg leading-relaxed text-white/75">

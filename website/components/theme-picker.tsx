@@ -32,14 +32,14 @@ export function ThemePicker() {
       <figure>
         <Image
           key={theme.key}
-          src={`/media/theme-${theme.key}.png`}
+          src={`/media/title-${theme.key}.webp`}
           alt={`The title screen in the ${theme.name} theme`}
           width={1280}
           height={720}
           sizes="(min-width: 1024px) 52rem, 100vw"
           className="h-auto w-full rounded-2xl"
         />
-        <figcaption className="mt-3 text-sm text-muted">A mock-up made from the theme&apos;s real artwork, not a screenshot of the game.</figcaption>
+        <figcaption className="mt-3 text-sm text-muted">A screenshot of the title screen in the game.</figcaption>
       </figure>
     </div>
   );
