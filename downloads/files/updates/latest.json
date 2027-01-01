@@ -2,41 +2,41 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 9,
-  "version": "0.1.0-beta.6.1",
+  "build": 10,
+  "version": "0.1.0-beta.6.2",
   "notes": [
-    "The game starts again on fast PCs."
+    "The hit colour works with shader packs, and thin cosmetics show from both sides in the Locker and the Store."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
       "size": 49874944,
-      "sha256": "5761212f20632fdf7705a2f53aee656ebd632330f17c9cbb27fe7d432811f87c",
+      "sha256": "dbf0b093306ba78930349ebf4b4b686926c7a31c7067df96161d076fd6baf9ca",
       "whole": {
-        "sha256": "b3629626d5ff850de542488c26d0cb67759bb7669cb0141f10ac60d5edf7f3de",
-        "size": 21373970
+        "sha256": "1236af7b2905d29a36d0475e34eb1015ca8ae39f2974d4be9f320f4d8e79d0b1",
+        "size": 21373991
       },
       "patches": [
         {
+          "from": "5761212f20632fdf7705a2f53aee656ebd632330f17c9cbb27fe7d432811f87c",
+          "object": {
+            "sha256": "6997a766c51ff99b638718142cd8ec15a36dce8178ec76c2c696de8e5382c613",
+            "size": 48615
+          }
+        },
+        {
           "from": "69371be4df47cbb8ac8ec7e8023097bcff6bf5fa5e259bf75caee62b0a857f1d",
           "object": {
-            "sha256": "23a8598ec5680191fa114d4cf06644e9e6f96c44c524e4f6423ff6f19d1a5162",
-            "size": 566396
+            "sha256": "0e77acc1bfd95139943ebcd45cc964e05071e37dadcb8d770f51ac615a19c9f5",
+            "size": 566395
           }
         },
         {
           "from": "3711e13cab590c2881d39c8e87ad65d1af79ac709faf35145a373fc92bd541c3",
           "object": {
-            "sha256": "294ce37495e02355e80d2b92d5d9b6e5da39f849a19e8a737cd894602bc5a1d7",
-            "size": 1639821
-          }
-        },
-        {
-          "from": "3090e38c5724ec31e7fece4390f3e677d8bceb1181be989331dc9b0b4d0a9edd",
-          "object": {
-            "sha256": "fd23bb39ee0142b29f1f823aceb6124244295c3c0cf6f11ea2e1162e6c83c262",
-            "size": 3567330
+            "sha256": "d6288566469619b99ae58739945006607b170ac7c843bd53fa7a12e44285d67a",
+            "size": 1639824
           }
         }
       ]
@@ -44,32 +44,32 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 112419598,
-      "sha256": "e16191994ed4b2fd8bd37667df3be44eeae8018eb878e36cf80a51af4c7cbf91",
+      "size": 112425058,
+      "sha256": "81b1567240f44ba1cc5c6d2182f41ec0ef86a5b1aa274ee654ed7125668599e2",
       "whole": {
-        "sha256": "59cca353e5c7ced414b7439559c22e9f1bb20a3a4d54a3af4a0c1b07ce1714da",
-        "size": 48036032
+        "sha256": "9069cb3446a47dda92f3df2c427cc7e0e7dc84574b8e9b3d9004a48e02b23578",
+        "size": 48037309
       },
       "patches": [
         {
+          "from": "e16191994ed4b2fd8bd37667df3be44eeae8018eb878e36cf80a51af4c7cbf91",
+          "object": {
+            "sha256": "cbdb4f8c5cfe81bc72e389b2f0c06954250b5b87e3d06307a05c57dd21df525e",
+            "size": 2232045
+          }
+        },
+        {
           "from": "7e86d4253c662b3d3f9afcc114465e2b2bfecffb71dd08e9c5a490ab3332128e",
           "object": {
-            "sha256": "21ef96eda078790fec535a3fb99cd1bfe95212521ef216f12235b5649aa899e8",
-            "size": 2382801
+            "sha256": "4662093f5acaf4607d77112459712930f1e132efbca9ce71e116f25357f08396",
+            "size": 2560313
           }
         },
         {
           "from": "5cde6f532e70172ea9dc7b50058b37682c98e4dea0c25bea95ce97292b567821",
           "object": {
-            "sha256": "f97a7e36e186af0fcf362a0850e5a4b552496f6450ae1d67e830a74276baf38d",
-            "size": 5434323
-          }
-        },
-        {
-          "from": "6252f1ea82fe396c199e093b91e376b2fb24e71b375e46e35137b595ca9b32b6",
-          "object": {
-            "sha256": "9edb1d475f54f8d1c2eb0e5dd7cc15722cbbd28660c1151d2d2ee38c6a9bd6bc",
-            "size": 7136916
+            "sha256": "5ef4123666db3ee8e932cfe3da65c06202307c88f974d300a6713daffb387002",
+            "size": 5412742
           }
         }
       ]
@@ -94,15 +94,7 @@
         "sha256": "3e7abb096804c007ebfde492a51a81279c825592e65e1abd383559d5a580e73e",
         "size": 36349
       },
-      "patches": [
-        {
-          "from": "f4516cafaae5acbc467755c5f2fb57d2d0d098b5f85fe4f3a3a024c633b0e55e",
-          "object": {
-            "sha256": "f016ea580f99abac50d393103bc30ef8fad051efc8d0b3673a594bc243e197a2",
-            "size": 592
-          }
-        }
-      ]
+      "patches": []
     }
   ]
 }
