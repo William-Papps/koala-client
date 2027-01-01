@@ -1,9 +1,9 @@
 {
-  "version": "0.1.0-beta.6.3",
-  "tag": "v0.1.0-beta.6.3",
-  "build": 11,
+  "version": "0.1.0-beta.6.4",
+  "tag": "v0.1.0-beta.6.4",
+  "build": 12,
   "date": "2027-01-01",
-  "setup": "Koala-Client-Setup-0.1.0-beta.6.3.exe",
+  "setup": "Koala-Client-Setup-0.1.0-beta.6.4.exe",
   "files": {
     "Koala-Client-Setup-0.1.0-beta.1.exe": {
       "tag": "v0.1.0-beta.1",
@@ -329,6 +329,51 @@
       "tag": "v0.1.0-beta.6.3",
       "size": 3564634,
       "sha256": "4444201fa2696ebc7d9bdb4642066659569ddec539efb61bbb475451b6d0c8d7"
+    },
+    "Koala-Client-Setup-0.1.0-beta.6.4.exe": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 46897827,
+      "sha256": "64ea0ff10eba25de80531b2985fb3a5290d4fc262e6e636204155fca71b51d91"
+    },
+    "updates/objects/481ee636f78a1b347fc0c3828aaa1f8edd08fe055db8f52ebfecf174f1c33c17": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 21373994,
+      "sha256": "481ee636f78a1b347fc0c3828aaa1f8edd08fe055db8f52ebfecf174f1c33c17"
+    },
+    "updates/objects/28eaeb0f5976abcc12e40b8fa663a6d4d8ae3bcc0daee53cf0e8a03097062ed7": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 48654,
+      "sha256": "28eaeb0f5976abcc12e40b8fa663a6d4d8ae3bcc0daee53cf0e8a03097062ed7"
+    },
+    "updates/objects/607c1ad43d8fbf2ae86284f518571df607c1d080cea73a190a40c4fa88fa240c": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 48654,
+      "sha256": "607c1ad43d8fbf2ae86284f518571df607c1d080cea73a190a40c4fa88fa240c"
+    },
+    "updates/objects/367cf7b6f786ae1776d6720ea9ee364b4c2e0d11c0e751f15a24e3f0f11e6e0f": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 48654,
+      "sha256": "367cf7b6f786ae1776d6720ea9ee364b4c2e0d11c0e751f15a24e3f0f11e6e0f"
+    },
+    "updates/objects/f72f301d6662ceba09c9cb2d8ba2ae40a03d2ee07659ca63f34ffc22d2e4fe61": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 42646330,
+      "sha256": "f72f301d6662ceba09c9cb2d8ba2ae40a03d2ee07659ca63f34ffc22d2e4fe61"
+    },
+    "updates/objects/951731cc153531b0786c8f076255c7bb8afae6b483fee9b78f529cb114c79b25": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 2387418,
+      "sha256": "951731cc153531b0786c8f076255c7bb8afae6b483fee9b78f529cb114c79b25"
+    },
+    "updates/objects/78eebd1313fae7f6dad0fa8aa6d2aaad39b0aa8df879c92902d540088fac260f": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 3338185,
+      "sha256": "78eebd1313fae7f6dad0fa8aa6d2aaad39b0aa8df879c92902d540088fac260f"
+    },
+    "updates/objects/ccf2a3285059d19ee6c4d79877a336433e4349b44da984fcf03a78e01b40813b": {
+      "tag": "v0.1.0-beta.6.4",
+      "size": 3437103,
+      "sha256": "ccf2a3285059d19ee6c4d79877a336433e4349b44da984fcf03a78e01b40813b"
     }
   }
 }
