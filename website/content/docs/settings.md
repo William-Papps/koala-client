@@ -8,7 +8,11 @@ In the Koala menu, open **Settings** and pick one of the six themes under **Them
 
 ## Set up the HUD
 
-In the Koala menu, turn on the pieces you want under **Mods**, then choose **Edit HUD** to drag and resize them. You need to have a world open. The boxes behind the pieces follow your theme and keep the opacity you choose.
+In the Koala menu, turn on the pieces you want under **Mods**, then choose **Edit HUD** to drag and resize them. You need to have a world open. The boxes behind the pieces follow your theme and keep the opacity you choose, and each piece can have its own text and background color.
+
+## Zoom
+
+Hold **C** to look closer, and turn the mouse wheel to go further. You can change the key in the Koala menu or in Minecraft's own controls, and how far it zooms under **Mods**.
 
 ## The koala in the player list
 

@@ -23,7 +23,7 @@ Open **Locker** in the launcher or in the game and choose Koala Buddy to put it 
 
 ## Who can see it
 
-You, and other players who use Koala Client. The normal game doesn't show it. You can hide your cosmetics from others in the Locker. In singleplayer, switch on **Show mine in single player** in the Koala menu, under **Settings**, then **Cosmetics**.
+You, and other players who use Koala Client. The normal game doesn't show it. To keep them to yourself, choose **Only I can see my cosmetics** in the Locker. They show in singleplayer too. If something you wear can't be seen, the Locker tells you why.
 
 ## Armor over your cosmetics
 

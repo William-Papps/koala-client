@@ -7,7 +7,7 @@ Koala Client is a Minecraft: Java Edition 26.3 client written in Rust. It draws 
 It is in beta: early, free and not finished. [Download it here](/download). Press **Right Shift** in the game to open the Koala menu.
 
 - Singleplayer worlds, and servers that accept Minecraft 26.3 and allow the client
-- A HUD you arrange yourself, a crosshair you can change and six themes
+- A HUD you arrange yourself, zoom, a crosshair you can change and six themes
 - Your own resource packs
 - Several accounts, and switching between them without closing the game
 - [Cosmetics](/docs/cosmetics) that other Koala Client players can see
