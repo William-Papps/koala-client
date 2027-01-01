@@ -18,6 +18,7 @@ This is an early beta. These are the limits we know about.
 - Players without Koala Client never see your cosmetics.
 - With shader packs, leaves and grass don't move in the wind, and grass and flowers can look too dark.
 - After shaders or a very high render distance, the game can keep using a lot of memory until you restart it.
+- If another program blocks many files of your world at the same time, the game can stand still for about 10 seconds while it saves, and leaving the world can take half a minute. Let it finish: closing the game by force can lose your latest changes.
 - The store isn't open. Nothing can be bought.
 
 Found something else? [Tell us](/download#bugs).
