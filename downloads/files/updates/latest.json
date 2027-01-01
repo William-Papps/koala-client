@@ -2,41 +2,41 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 7,
-  "version": "0.1.0-beta.5",
+  "build": 9,
+  "version": "0.1.0-beta.6.1",
   "notes": [
-    "New menus, armor that you can hide over your cosmetics, fixes for servers, and more protection from servers that try to freeze your game."
+    "The game starts again on fast PCs."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
-      "size": 49914880,
-      "sha256": "3711e13cab590c2881d39c8e87ad65d1af79ac709faf35145a373fc92bd541c3",
+      "size": 49874944,
+      "sha256": "5761212f20632fdf7705a2f53aee656ebd632330f17c9cbb27fe7d432811f87c",
       "whole": {
-        "sha256": "bd113b61daa0c35ae3f0ad35a121e4a6ab98b5520003ce46db08aa3e78abf392",
-        "size": 21388508
+        "sha256": "b3629626d5ff850de542488c26d0cb67759bb7669cb0141f10ac60d5edf7f3de",
+        "size": 21373970
       },
       "patches": [
         {
+          "from": "69371be4df47cbb8ac8ec7e8023097bcff6bf5fa5e259bf75caee62b0a857f1d",
+          "object": {
+            "sha256": "23a8598ec5680191fa114d4cf06644e9e6f96c44c524e4f6423ff6f19d1a5162",
+            "size": 566396
+          }
+        },
+        {
+          "from": "3711e13cab590c2881d39c8e87ad65d1af79ac709faf35145a373fc92bd541c3",
+          "object": {
+            "sha256": "294ce37495e02355e80d2b92d5d9b6e5da39f849a19e8a737cd894602bc5a1d7",
+            "size": 1639821
+          }
+        },
+        {
           "from": "3090e38c5724ec31e7fece4390f3e677d8bceb1181be989331dc9b0b4d0a9edd",
           "object": {
-            "sha256": "5f472f948a2b9ab19fe1ebb1479c6792a031cb4a40c1d3da6ef996f3588b45ed",
-            "size": 3599736
-          }
-        },
-        {
-          "from": "e9e75936392c9161c48a77b1c5233dc2113d07921e92d905876dd9286c077640",
-          "object": {
-            "sha256": "6dc226aa886b60bef7c6b036f2bebc05367036cd69089368adba7c2541b6da39",
-            "size": 3761890
-          }
-        },
-        {
-          "from": "e00821dfd046f84a3f5f52aa322b35081fb928259379be3f89d9b3497e5fa65d",
-          "object": {
-            "sha256": "35d6dd52777ee52efffc357953a3de33c7211ef727fd673cda86fd61e5585737",
-            "size": 3771702
+            "sha256": "fd23bb39ee0142b29f1f823aceb6124244295c3c0cf6f11ea2e1162e6c83c262",
+            "size": 3567330
           }
         }
       ]
@@ -44,32 +44,32 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 112159692,
-      "sha256": "5cde6f532e70172ea9dc7b50058b37682c98e4dea0c25bea95ce97292b567821",
+      "size": 112419598,
+      "sha256": "e16191994ed4b2fd8bd37667df3be44eeae8018eb878e36cf80a51af4c7cbf91",
       "whole": {
-        "sha256": "cc4002e2a7094c433bbf3150f995c5f0286af47c790a8bc89a571a497958e296",
-        "size": 47919807
+        "sha256": "59cca353e5c7ced414b7439559c22e9f1bb20a3a4d54a3af4a0c1b07ce1714da",
+        "size": 48036032
       },
       "patches": [
         {
+          "from": "7e86d4253c662b3d3f9afcc114465e2b2bfecffb71dd08e9c5a490ab3332128e",
+          "object": {
+            "sha256": "21ef96eda078790fec535a3fb99cd1bfe95212521ef216f12235b5649aa899e8",
+            "size": 2382801
+          }
+        },
+        {
+          "from": "5cde6f532e70172ea9dc7b50058b37682c98e4dea0c25bea95ce97292b567821",
+          "object": {
+            "sha256": "f97a7e36e186af0fcf362a0850e5a4b552496f6450ae1d67e830a74276baf38d",
+            "size": 5434323
+          }
+        },
+        {
           "from": "6252f1ea82fe396c199e093b91e376b2fb24e71b375e46e35137b595ca9b32b6",
           "object": {
-            "sha256": "a3ac46926fc49359e43ab1e3a56304d08d620cd5e0a46ceb5624701f744db9e0",
-            "size": 6040430
-          }
-        },
-        {
-          "from": "b3a5dce67bc2ddb9eb4414d443d755144ca56240b46e0898a923e9e2d66ed057",
-          "object": {
-            "sha256": "e9ac03e7fc68190eb4009596e2fe8fa19aecd9c183b737bbc32e845d43d4a3bc",
-            "size": 7056305
-          }
-        },
-        {
-          "from": "b6b5cd5afea65ec07ebe2df9611a353ec70e3a043c8793d7fe225980e2733603",
-          "object": {
-            "sha256": "6667141e4a74af41e650f070a229ff08e2002ebf091cbb36631fd53c1bc95357",
-            "size": 7087760
+            "sha256": "9edb1d475f54f8d1c2eb0e5dd7cc15722cbbd28660c1151d2d2ee38c6a9bd6bc",
+            "size": 7136916
           }
         }
       ]
