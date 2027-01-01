@@ -26,7 +26,7 @@ api.koalaclient.net shows who plays Koala Client and who wears which cosmetic.
 - Near other players, your game sends it their account IDs to ask who uses Koala Client and what they wear. It isn't told which server you are on.
 - Anyone can ask it whether an account is using Koala Client now, and what it wears.
 
-To stay hidden, turn off **Show me as Koala Client** in the Koala Client settings under **Extras**. Your cosmetics have a switch of their own in the Wardrobe.
+To stay hidden, turn off **Show me as Koala Client** in the Koala Client settings under **Extras**. Your cosmetics have a switch of their own in the Locker.
 
 ## If you own a cosmetic
 
