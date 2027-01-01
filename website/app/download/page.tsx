@@ -29,12 +29,12 @@ export default function DownloadPage() {
   const setup = installer();
   if (!setup)
     return (
-      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 pt-32 pb-24 md:grid-cols-[minmax(0,1fr)_18rem] lg:px-10">
+      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-6 pt-32 pb-24 md:grid-cols-[minmax(0,1fr)_20rem] lg:px-10">
         <div>
           <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Not ready to download yet</h1>
           <p className="mt-5 max-w-[50ch] text-lg leading-relaxed text-white/75">Koala Client is still being tested. When it&apos;s ready, the Windows download will be on this page and nowhere else.</p>
         </div>
-        <Image src="/mascot-asleep.svg" alt="A sleeping koala" width={288} height={410} unoptimized className="mx-auto h-auto w-52 md:w-72" />
+        <Image src="/media/front.webp" alt="A player with Koala Buddy, a baby koala with a leaf on its head, waving from their shoulder" width={1480} height={1440} sizes="20rem" className="mx-auto h-auto w-52 md:w-80" />
       </main>
     );
 
@@ -48,7 +48,7 @@ export default function DownloadPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-32 pb-24 lg:px-10">
-      <div className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_16rem]">
+      <div className="grid items-center gap-12 md:grid-cols-[minmax(0,1fr)_20rem]">
         <div>
           <h1 className="text-[clamp(2.25rem,5vw,3.5rem)] leading-[1.05] font-semibold tracking-[-0.035em]">Download the beta</h1>
           <p className="mt-5 max-w-[52ch] text-lg leading-relaxed text-white/75">
@@ -58,7 +58,7 @@ export default function DownloadPage() {
             Download for Windows <span className="text-base font-normal opacity-75">{setup.size}</span>
           </a>
         </div>
-        <Image src="/mascot-asleep.svg" alt="A sleeping koala" width={288} height={410} unoptimized className="mx-auto hidden h-auto w-56 md:block" />
+        <Image src="/media/front.webp" alt="A player with Koala Buddy, a baby koala with a leaf on its head, waving from their shoulder" width={1480} height={1440} sizes="20rem" className="mx-auto hidden h-auto w-full md:block" />
       </div>
 
       <dl className="mt-12 divide-y divide-line border-y border-line">
