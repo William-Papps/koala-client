@@ -2,40 +2,40 @@
   "format": 1,
   "product": "koala-client",
   "channel": "stable",
-  "build": 12,
-  "version": "0.1.0-beta.6.4",
+  "build": 13,
+  "version": "0.1.0-beta.6.5",
   "notes": [
-    "Change the size and place of the scoreboard, under Mods."
+    "Fixed: when a server network moved you to another server, the next chat message could disconnect you. You now stay connected."
   ],
   "files": [
     {
       "path": "koala-launcher.exe",
       "part": "launcher",
       "size": 49874944,
-      "sha256": "5490cc4d0fc30a1d60e623793ba48c9c4e99badeb1582db5a5dc83bb08d40694",
+      "sha256": "2046c204a41514870886d5c0d3c4d6e592af6ef3c963e9650c72afd30bb187c3",
       "whole": {
-        "sha256": "481ee636f78a1b347fc0c3828aaa1f8edd08fe055db8f52ebfecf174f1c33c17",
-        "size": 21373994
+        "sha256": "40c2daccb09208b6e309e3e40619631dc8b91dd3f7fea0e7c4673be2802bf2df",
+        "size": 21373999
       },
       "patches": [
         {
+          "from": "5490cc4d0fc30a1d60e623793ba48c9c4e99badeb1582db5a5dc83bb08d40694",
+          "object": {
+            "sha256": "7b81372037951450aa54e33318a7a77b54eb49632609e9ab2c9929f9afa70086",
+            "size": 48615
+          }
+        },
+        {
           "from": "dd4bdf38886f60968ece561783360bf361c84702d4c74afb2ac06a3c4e490b3c",
           "object": {
-            "sha256": "28eaeb0f5976abcc12e40b8fa663a6d4d8ae3bcc0daee53cf0e8a03097062ed7",
-            "size": 48654
+            "sha256": "b219539c3255d855090396a397e6e6572222f9df96d50f5d20787de146a2524b",
+            "size": 48656
           }
         },
         {
           "from": "dbf0b093306ba78930349ebf4b4b686926c7a31c7067df96161d076fd6baf9ca",
           "object": {
-            "sha256": "607c1ad43d8fbf2ae86284f518571df607c1d080cea73a190a40c4fa88fa240c",
-            "size": 48654
-          }
-        },
-        {
-          "from": "5761212f20632fdf7705a2f53aee656ebd632330f17c9cbb27fe7d432811f87c",
-          "object": {
-            "sha256": "367cf7b6f786ae1776d6720ea9ee364b4c2e0d11c0e751f15a24e3f0f11e6e0f",
+            "sha256": "1169371a72e9657c0679100147289ba0f6ff5bdeae05e68f88377c3078c4f569",
             "size": 48654
           }
         }
@@ -44,32 +44,32 @@
     {
       "path": "koala-client.exe",
       "part": "game",
-      "size": 107103664,
-      "sha256": "d4b16d6571d9c1c23b50c514719fdb4bea0b6fa9494935b9749f0176f04311eb",
+      "size": 107103633,
+      "sha256": "ed38405cca52f96d967c37073f140fb8874fe8e471bccaa1971e0edb1344c8c3",
       "whole": {
-        "sha256": "f72f301d6662ceba09c9cb2d8ba2ae40a03d2ee07659ca63f34ffc22d2e4fe61",
-        "size": 42646330
+        "sha256": "937d2b4e30809ce1b4278f288c408740c9dc6f09c19c8ce6a4629767e507b78b",
+        "size": 42646224
       },
       "patches": [
         {
+          "from": "d4b16d6571d9c1c23b50c514719fdb4bea0b6fa9494935b9749f0176f04311eb",
+          "object": {
+            "sha256": "c79c15cc323506a279ac53fb6646b9be19f2dbf4e5db37b7df494148e052d313",
+            "size": 1335294
+          }
+        },
+        {
           "from": "a6e9e31362e6af6ad84d5c4cde2b09fc1e4d727de2074f3cd09cbd423a9920a5",
           "object": {
-            "sha256": "951731cc153531b0786c8f076255c7bb8afae6b483fee9b78f529cb114c79b25",
-            "size": 2387418
+            "sha256": "f6aa63cd9b7a68d6f30404859ebb9c542151226c44004f961aa7fc528ba15c07",
+            "size": 2439305
           }
         },
         {
           "from": "81b1567240f44ba1cc5c6d2182f41ec0ef86a5b1aa274ee654ed7125668599e2",
           "object": {
-            "sha256": "78eebd1313fae7f6dad0fa8aa6d2aaad39b0aa8df879c92902d540088fac260f",
-            "size": 3338185
-          }
-        },
-        {
-          "from": "e16191994ed4b2fd8bd37667df3be44eeae8018eb878e36cf80a51af4c7cbf91",
-          "object": {
-            "sha256": "ccf2a3285059d19ee6c4d79877a336433e4349b44da984fcf03a78e01b40813b",
-            "size": 3437103
+            "sha256": "465c32089efd1c2fe0b48007e5fd66e4a8bf3ae6a1643d3f3c787ef95143ea85",
+            "size": 3385459
           }
         }
       ]
